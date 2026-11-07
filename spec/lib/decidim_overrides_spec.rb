@@ -169,6 +169,13 @@ DECIDIM_OVERRIDE_CHECKS = {
       methods: { 'Decidim::Commands::ResourceHandler#form_attribute_values' => '0acaf0ef36c180cb67d77d0e44c88196' }
     }
   },
+  'app/overrides/decidim_awesome/admin/checks_controller_override.rb' => {
+    description: 'Blocks the passwordless /system login of decidim_awesome unless link_admin_to_system_admins is on',
+    tickets: ['https://github.com/puzzle/decidim-zuerich/pull/653'],
+    targets: {
+      methods: { 'Decidim::DecidimAwesome::Admin::ChecksController#system_login' => '838073aa6251b62b0906b2b09ec4489d' }
+    }
+  },
   'app/overrides/forms/decidim/participatory_processes/admin/participatory_process_form_override.rb' => {
     description: 'Adds the follow_counts_as_newsletter_opt_in setting to the admin process form',
     tickets: ['https://github.com/puzzle/decidim-zuerich/issues/634'],
