@@ -32,6 +32,16 @@ module DecidimZuerich
         recipients_without_opt_in_check.where(id: recipients.pluck(:id) | follower_ids)
       end
 
+      # Targeted processes whose followers skip the opt-in check.
+      # Stored on the newsletter at send time (see DecidimZuerich::Admin::NewsletterJob).
+      def opt_in_exempt_processes
+        return [] if @form.send_to_all_users || @form.send_to_verified_users || !@form.send_to_followers
+
+        spaces.select do |space|
+          space.is_a?(Decidim::ParticipatoryProcess) && space.follow_counts_as_newsletter_opt_in
+        end
+      end
+
       private
 
       # Same exclusions as Decidim's `recipients_base_query`, minus the opt-in.
@@ -43,11 +53,7 @@ module DecidimZuerich
       end
 
       def opt_in_exempt_follower_ids
-        return [] if @form.send_to_all_users || @form.send_to_verified_users || !@form.send_to_followers
-
-        processes = spaces.select do |space|
-          space.is_a?(Decidim::ParticipatoryProcess) && space.follow_counts_as_newsletter_opt_in
-        end
+        processes = opt_in_exempt_processes
         return [] if processes.empty?
 
         Decidim::Follow.user_follower_ids_for_participatory_spaces(processes)
