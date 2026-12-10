@@ -4,6 +4,8 @@ de:
     attributes:
       content_block_attachment:
         logo: Logo
+      participatory_process:
+        follow_counts_as_newsletter_opt_in: Followers erhalten die Newsletter dieses Prozesses ohne plattformweites Newsletter-Opt-in
   decidim:
     components:
       proposals:
@@ -81,6 +83,11 @@ de:
         expired: Dieser Abmeldelink ist abgelaufen.
         invalid: Dieser Abmeldelink ist ungültig.
         settings_unchanged_html: Ihre Einstellungen wurden nicht geändert. Sie können Newsletter jederzeit in den <a href="%{link}">Benachrichtigungseinstellungen</a> abbestellen.
+    participatory_processes:
+      admin:
+        form:
+          follow_counts_as_newsletter_opt_in_help: Das Folgen dieses Prozesses gilt als Zustimmung für Newsletter, die an die Follower dieses Prozesses gehen. Für alle anderen Newsletter bleibt das plattformweite Newsletter-Opt-in nötig.
+          newsletter: Newsletter
     reply_to:
       default: ''
       meinquartier: kontakt@meinquartier.zuerich
