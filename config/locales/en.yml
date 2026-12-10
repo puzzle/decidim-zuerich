@@ -158,6 +158,9 @@ en:
       unsubscribe_confirm:
         confirm: Unsubscribe
         question: Do you want to unsubscribe from the newsletters of %{organization_name}?
+      unsubscribe_follows:
+        opt_in_unchanged: Your other newsletter settings remain unchanged. To receive these newsletters again, follow the process again.
+        unfollowed: 'You no longer follow these processes and will not receive their newsletters: %{processes}.'
       unsubscribe_not_applied:
         already_unsubscribed: You have already unsubscribed from the newsletter.
         expired: This unsubscribe link has expired.
