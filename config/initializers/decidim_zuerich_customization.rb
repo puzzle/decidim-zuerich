@@ -33,6 +33,7 @@ Rails.application.config.to_prepare do
     [Decidim::Meetings::Meeting,                     DecidimZuerich::Geo::UpdateGeoIndex],
     [Decidim::ParticipatoryProcess,                  DecidimZuerich::Geo::UpdateGeoIndex],
     [Decidim::Proposals::Proposal,                   DecidimZuerich::Geo::UpdateGeoIndex],
+    [Decidim::Admin::NewsletterRecipients,           DecidimZuerich::Admin::NewsletterRecipients],
   ].freeze
 
   OVERRIDES = [
