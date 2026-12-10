@@ -38,6 +38,8 @@ de:
         delete_inactive_users: Inaktive Teilnehmende löschen
         delete_inactive_users_after: Inaktive Teilnehmende löschen nach (Tage, standardmässig 390)
         delete_inactive_users_email_after: E-Mail zur bevorstehenden Konto-Löschung versenden nach Inaktivität von (Tagen, standardmässig 365)
+      participatory_process:
+        follow_counts_as_newsletter_opt_in: Followers erhalten die Newsletter dieses Prozesses ohne plattformweites Newsletter-Opt-in
     errors:
       internal_server_error:
         try_later: Bitte versuchen Sie es später nochmal.
@@ -127,6 +129,10 @@ de:
         basiskarte_schraeg: Stadt Zürich Basiskarte
         orthofoto: Stadt Zürich Luftbild
     participatory_processes:
+      admin:
+        form:
+          follow_counts_as_newsletter_opt_in_help: Das Folgen dieses Prozesses gilt als Zustimmung für Newsletter, die an die Follower dieses Prozesses gehen. Für alle anderen Newsletter bleibt das plattformweite Newsletter-Opt-in nötig.
+          newsletter: Newsletter
       participatory_process_helper:
         step_dates:
           no_dates: Kein Datum angegeben

@@ -30,6 +30,10 @@
 # available at http://guides.rubyonrails.org/i18n.html.
 
 en:
+  activemodel:
+    attributes:
+      participatory_process:
+        follow_counts_as_newsletter_opt_in: Followers receive this process's newsletters without the platform-wide newsletter opt-in
   custom_fields:
     budget:
       placeholder: Please choose a budget
@@ -205,6 +209,11 @@ en:
     devise:
       # mitwirken: null
       # meinquartier: null
+    participatory_processes:
+      admin:
+        form:
+          follow_counts_as_newsletter_opt_in_help: Following this process counts as consent for newsletters sent to its followers. All other newsletters still require the platform-wide newsletter opt-in.
+          newsletter: Newsletter
     verifications:
       sms:
         aspsms_gateway:
