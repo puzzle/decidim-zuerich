@@ -4,6 +4,8 @@ en:
     attributes:
       content_block_attachment:
         logo: Logo
+      participatory_process:
+        follow_counts_as_newsletter_opt_in: Followers receive this process's newsletters without the platform-wide newsletter opt-in
   decidim:
     admin:
       filters:
@@ -161,6 +163,11 @@ en:
         expired: This unsubscribe link has expired.
         invalid: This unsubscribe link is invalid.
         settings_unchanged_html: Your settings were not changed. You can unsubscribe from newsletters at any time in your <a href="%{link}">notification settings</a>.
+    participatory_processes:
+      admin:
+        form:
+          follow_counts_as_newsletter_opt_in_help: Following this process counts as consent for newsletters sent to its followers. All other newsletters still require the platform-wide newsletter opt-in.
+          newsletter: Newsletter
     reply_to:
       default: ''
       meinquartier: kontakt@meinquartier.zuerich
