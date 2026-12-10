@@ -38,6 +38,7 @@ Rails.application.config.to_prepare do
     [Decidim::ParticipatoryProcess,                  DecidimZuerich::Geo::UpdateGeoIndex],
     [Decidim::Proposals::Proposal,                   DecidimZuerich::Geo::UpdateGeoIndex],
     [Decidim::Admin::NewsletterRecipients,           DecidimZuerich::Admin::NewsletterRecipients],
+    [Decidim::Admin::NewsletterJob,                  DecidimZuerich::Admin::NewsletterJob],
     [Decidim::NewslettersController,                 DecidimZuerich::NewslettersController]
   ].freeze
 
