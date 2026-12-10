@@ -2,38 +2,38 @@
   <%=
     settings_fields.color_field(
       :banner_color_top,
-      label: t(".banner_color_top"),
+      label: t("decidim.newsletter_templates.multi_tenant_settings_form.banner_color_top"),
       value: current_organization.colors["primary"]
     )
   %>
 <% end %>
 
 <% form.fields_for :images, form.object.images do |images_fields| %>
-  <%= images_fields.upload :logo, label: t(".logo") %>
+  <%= images_fields.upload :logo, label: t("decidim.newsletter_templates.multi_tenant_settings_form.logo") %>
 <% end %>
 
 
 <% form.fields_for :settings, form.object.settings do |settings_fields| %>
-  <%= settings_fields.translated :editor, :introduction, label: t(".introduction") %>
+  <%= settings_fields.translated :editor, :introduction, label: t("decidim.newsletter_templates.multi_tenant_settings_form.introduction") %>
 
-  <%= settings_fields.translated :editor, :body, label: t(".body") %>
+  <%= settings_fields.translated :editor, :body, label: t("decidim.newsletter_templates.multi_tenant_settings_form.body") %>
 <% end %>
 
 <% form.fields_for :images, form.object.images do |images_fields| %>
-  <%= images_fields.upload :main_image, label: t(".main_image") %>
+  <%= images_fields.upload :main_image, label: t("decidim.newsletter_templates.multi_tenant_settings_form.main_image") %>
 <% end %>
 
 <% form.fields_for :settings, form.object.settings do |settings_fields| %>
 
-  <%= settings_fields.translated :text_field, :cta_text, label: t(".cta_text") %>
-  <%= settings_fields.text_field :cta_url, label: t(".cta_url") %>
+  <%= settings_fields.translated :text_field, :cta_text, label: t("decidim.newsletter_templates.multi_tenant_settings_form.cta_text") %>
+  <%= settings_fields.text_field :cta_url, label: t("decidim.newsletter_templates.multi_tenant_settings_form.cta_url") %>
 
-  <%= settings_fields.translated :editor, :conclusion, label: t(".conclusion") %>
+  <%= settings_fields.translated :editor, :conclusion, label: t("decidim.newsletter_templates.multi_tenant_settings_form.conclusion") %>
 
   <%=
     settings_fields.color_field(
       :banner_color_bottom,
-      label: t(".banner_color_bottom"),
+      label: t("decidim.newsletter_templates.multi_tenant_settings_form.banner_color_bottom"),
       value: current_organization.colors["primary"]
     )
   %>

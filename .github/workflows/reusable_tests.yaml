@@ -43,5 +43,4 @@ jobs:
           bundle exec rails db:create
           bundle exec rails db:migrate
           bundle exec rails data:migrate
-          # i18n_spec is excluded until its pre-existing failures are fixed
-          bundle exec rspec --exclude-pattern spec/i18n_spec.rb
+          bundle exec rspec
