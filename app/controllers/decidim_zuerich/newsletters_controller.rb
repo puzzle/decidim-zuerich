@@ -19,24 +19,48 @@
 #   Links) open links in newsletters, which unsubscribed people who never clicked. Opening the
 #   link now asks; the button posts to the same path (route in config/routes.rb).
 #
+#   #634: Put the newsletter id into the unsubscribe token of the web view.
+#
+#   Original Code:
+#   ```ruby
+#   @encrypted_token = Decidim::NewsletterEncryptor.sent_at_encrypted(@user.id, newsletter.sent_at) if @user.present?
+#   ```
+#
+#   #634: Unsubscribing from a newsletter that was sent to followers of processes with
+#   `follow_counts_as_newsletter_opt_in` removes the user's follows on those processes
+#   and keeps the platform-wide opt-in. Users following none of them (or old tokens
+#   without newsletter id) get Decidim's default: the opt-in is removed.
+#
 ###
 
 module DecidimZuerich
   # nodoc
   module NewslettersController
+    def show
+      @user = current_user
+      @organization = current_organization
+
+      raise ActionController::RoutingError, 'Not Found' unless newsletter.sent?
+      return if @user.blank?
+
+      @encrypted_token = Decidim::NewsletterEncryptor.sent_at_encrypted(@user.id, newsletter.sent_at, newsletter.id)
+    end
+
     def unsubscribe
-      user_id, sent_at = unsubscribe_token_parts
+      user_id, sent_at, newsletter_id = unsubscribe_token_parts
       user = current_organization.users.find_by(id: user_id) if user_id.present?
       return render_unsubscribe_not_applied(:invalid, status: :unprocessable_entity) if user.nil?
       return render_expired_unsubscribe_token if unsubscribe_token_expired?(sent_at)
       return render 'decidim_zuerich/newsletters/unsubscribe_confirm' if request.get?
 
-      unsubscribe_from_newsletters(user)
+      follows = opt_in_exempt_follows(user, newsletter_id).to_a
+      follows.any? ? unfollow_opt_in_exempt_processes(follows) : unsubscribe_from_newsletters(user)
     end
 
     private
 
-    # "<user_id>-<sent_at>"; empty for a missing, tampered or foreign link
+    # "<user_id>-<sent_at>" (old tokens) or "<user_id>-<sent_at>-<newsletter_id>";
+    # empty for a missing, tampered or foreign link
     def unsubscribe_token_parts
       Decidim::NewsletterEncryptor.sent_at_decrypted(params[:u].to_s).to_s.split('-')
     rescue ActiveSupport::MessageEncryptor::InvalidMessage
@@ -56,6 +80,25 @@ module DecidimZuerich
     def render_unsubscribe_not_applied(reason, status: :ok)
       @reason = reason
       render 'decidim_zuerich/newsletters/unsubscribe_not_applied', status:
+    end
+
+    def opt_in_exempt_follows(user, newsletter_id)
+      return Decidim::Follow.none if newsletter_id.blank?
+
+      newsletter = collection.find_by(id: newsletter_id)
+      process_ids = newsletter&.extended_data&.dig('follow_counts_as_newsletter_opt_in_process_ids')
+      return Decidim::Follow.none if process_ids.blank?
+
+      processes = Decidim::ParticipatoryProcess.where(organization: current_organization, id: process_ids)
+      Decidim::Follow.where(user:, followable: processes)
+    end
+
+    def unfollow_opt_in_exempt_processes(follows)
+      @unfollowed_processes = follows.map(&:followable)
+      Decidim::Follow.transaction { follows.each(&:destroy!) }
+
+      flash.now[:notice] = t('newsletters.unsubscribe.success', scope: 'decidim')
+      render 'decidim_zuerich/newsletters/unsubscribe_follows'
     end
 
     # Decidim's default behaviour: remove the platform-wide opt-in.
