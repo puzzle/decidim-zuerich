@@ -128,6 +128,10 @@ de:
       gis_zh:
         basiskarte_schraeg: Stadt Zürich Basiskarte
         orthofoto: Stadt Zürich Luftbild
+    newsletters:
+      unsubscribe_follows:
+        opt_in_unchanged: Ihre übrigen Newsletter-Einstellungen bleiben unverändert. Um die Newsletter wieder zu erhalten, können Sie dem Prozess erneut folgen.
+        unfollowed: 'Sie folgen diesen Prozessen nicht mehr und erhalten deren Newsletter nicht mehr: %{processes}.'
     participatory_processes:
       admin:
         form:
