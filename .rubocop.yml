@@ -11,3 +11,7 @@ AllCops:
     - 'db/schema.rb'
     - 'db/data_schema.rb'
     - 'vendor/bundle/**/*'
+
+Metrics/BlockLength:
+  Exclude:
+    - 'spec/**/*'
