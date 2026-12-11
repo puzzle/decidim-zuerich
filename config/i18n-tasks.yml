@@ -119,7 +119,7 @@ ignore_unused:
     flatten = lambda do |tree, prefix = nil|
       tree.flat_map { |key, value| full = [prefix, key].compact.join('.'); value.is_a?(Hash) ? flatten.(value, full) : [full] }
     end
-    keys_in = ->(files) { files.flat_map { |file| (YAML.load_file(file, aliases: true) || {}).values.flat_map { flatten.(_1 || {}) } } }
+    keys_in = ->(files) { files.flat_map { |file| (YAML.load_file(file, aliases: true, permitted_classes: [Symbol, Date]) || {}).values.flat_map { flatten.(_1 || {}) } } }
     gem_files = Gem.loaded_specs.values.map(&:full_gem_path).uniq.flat_map { Dir["#{_1}/config/locales/en.yml"] }
     overrides = keys_in.(Dir['config/locales/*.yml']) & keys_in.(gem_files)
   -%>

@@ -34,14 +34,27 @@ RSpec.describe 'Newsletters' do
     Decidim::Follow.where(user:).map(&:followable)
   end
 
+  def unsubscribe_with(token)
+    get '/newsletters/unsubscribe', params: { u: token }
+  end
+
   describe 'GET /newsletters/:id' do
-    it 'puts the newsletter id into the unsubscribe token' do
+    def token_in_page
       login_as user, scope: :user
       get "/newsletters/#{newsletter.id}"
+      Decidim::NewsletterEncryptor.sent_at_decrypted(CGI.unescape(response.body[/unsubscribe\?u=([^"&]+)/, 1]))
+    end
 
-      encrypted = CGI.unescape(response.body[/unsubscribe\?u=([^"&]+)/, 1])
-      expect(Decidim::NewsletterEncryptor.sent_at_decrypted(encrypted))
-        .to eq("#{user.id}-#{newsletter.sent_at.to_i}-#{newsletter.id}")
+    it 'puts the newsletter id into the token of followers of a targeted process with the setting' do
+      follow(flagged)
+
+      expect(token_in_page).to eq("#{user.id}-#{newsletter.sent_at.to_i}-#{newsletter.id}")
+    end
+
+    it 'keeps the default token for everybody else' do
+      follow(unrelated)
+
+      expect(token_in_page).to eq("#{user.id}-#{newsletter.sent_at.to_i}")
     end
 
     it 'shows no unsubscribe link to anonymous visitors' do
@@ -52,29 +65,36 @@ RSpec.describe 'Newsletters' do
     end
   end
 
-  describe 'GET /newsletters/unsubscribe' do
-    subject(:unsubscribe) { get '/newsletters/unsubscribe', params: { u: token } }
-
+  describe 'GET /newsletters/unsubscribe with a token carrying the newsletter id' do
     context 'when following targeted processes with the setting' do
       before { follow(flagged, other_flagged, unrelated) }
 
       it 'removes those follows and keeps the opt-in' do
-        expect { unsubscribe }.to change { flagged.reload.follows_count }.by(-1)
+        expect { unsubscribe_with(token) }.to change { flagged.reload.follows_count }.by(-1)
 
         expect(followed_processes).to contain_exactly(unrelated)
         expect(user.reload.newsletter_notifications_at).to be_present
         expect(response).to have_http_status(:ok)
       end
 
+      it 'keeps the opt-in when the link is opened again' do
+        2.times { unsubscribe_with(token) }
+
+        expect(user.reload.newsletter_notifications_at).to be_present
+        expect(followed_processes).to contain_exactly(unrelated)
+        already_unfollowed = I18n.t('decidim_zuerich.newsletters.unsubscribe_follows.already_unfollowed', locale: :en)
+        expect(response.body).to include(already_unfollowed)
+      end
+
       it 'names the processes, escaped' do
         flagged.update!(title: { 'en' => 'Fahrgast <b>stimme</b>', 'de' => 'Fahrgast <b>stimme</b>' })
-        unsubscribe
+        unsubscribe_with(token)
 
         expect(response.body).to include('Fahrgast &lt;b&gt;stimme&lt;/b&gt;')
       end
 
       it 'puts the user back on the recipient list when following again' do
-        unsubscribe
+        unsubscribe_with(token)
         follow(flagged)
         form = Decidim::Admin::SelectiveNewsletterForm.from_params(
           send_to_followers: true,
@@ -92,57 +112,10 @@ RSpec.describe 'Newsletters' do
       end
 
       it 'removes the follow' do
-        unsubscribe
+        unsubscribe_with(token)
+
         expect(followed_processes).to be_empty
-      end
-    end
-
-    shared_examples "Decidim's default unsubscribe" do
-      it 'removes the opt-in and keeps the follows' do
-        unsubscribe
-
-        expect(user.reload.newsletter_notifications_at).to be_nil
-        expect(followed_processes).to contain_exactly(*expected_follows)
-      end
-    end
-
-    context 'when following none of the targeted processes with the setting' do
-      before { follow(unrelated) }
-
-      let(:expected_follows) { [unrelated] }
-
-      it_behaves_like "Decidim's default unsubscribe"
-    end
-
-    context 'with a general newsletter' do
-      before { follow(flagged) }
-
-      let(:stored_process_ids) { [] }
-      let(:expected_follows) { [flagged] }
-
-      it_behaves_like "Decidim's default unsubscribe"
-    end
-
-    context 'with a token from before the deployment (no newsletter id)' do
-      subject(:unsubscribe) { get '/newsletters/unsubscribe', params: { u: token(newsletter_id: nil) } }
-
-      before { follow(flagged) }
-
-      let(:expected_follows) { [flagged] }
-
-      it_behaves_like "Decidim's default unsubscribe"
-    end
-
-    context 'with an expired token' do
-      subject(:unsubscribe) { get '/newsletters/unsubscribe', params: { u: token(sent_at: 16.days.ago) } }
-
-      before { follow(flagged) }
-
-      it 'changes nothing' do
-        unsubscribe
-
-        expect(user.reload.newsletter_notifications_at).to be_present
-        expect(followed_processes).to contain_exactly(flagged)
+        expect(response).to have_http_status(:ok)
       end
     end
 
@@ -153,9 +126,36 @@ RSpec.describe 'Newsletters' do
 
       before { follow(flagged) }
 
-      let(:expected_follows) { [flagged] }
+      it 'changes nothing' do
+        unsubscribe_with(token)
 
-      it_behaves_like "Decidim's default unsubscribe"
+        expect(user.reload.newsletter_notifications_at).to be_present
+        expect(followed_processes).to contain_exactly(flagged)
+      end
+    end
+
+    context 'with an expired token' do
+      before { follow(flagged) }
+
+      it 'changes nothing' do
+        unsubscribe_with(token(sent_at: 16.days.ago))
+
+        expect(user.reload.newsletter_notifications_at).to be_present
+        expect(followed_processes).to contain_exactly(flagged)
+      end
+    end
+  end
+
+  describe 'GET /newsletters/unsubscribe with a token without newsletter id' do
+    # Recipients who did not follow a targeted process with the setting, general newsletters,
+    # and links sent before #634.
+    before { follow(flagged) }
+
+    it "keeps Decidim's default: removes the opt-in and keeps the follows" do
+      unsubscribe_with(token(newsletter_id: nil))
+
+      expect(user.reload.newsletter_notifications_at).to be_nil
+      expect(followed_processes).to contain_exactly(flagged)
     end
   end
 end

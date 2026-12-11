@@ -159,6 +159,7 @@ en:
   decidim_zuerich:
     newsletters:
       unsubscribe_follows:
+        already_unfollowed: You already no longer follow the processes of this newsletter and will not receive their newsletters.
         opt_in_unchanged: Your other newsletter settings remain unchanged. To receive these newsletters again, follow the process again.
         unfollowed: 'You no longer follow these processes and will not receive their newsletters: %{processes}.'
     participatory_processes:

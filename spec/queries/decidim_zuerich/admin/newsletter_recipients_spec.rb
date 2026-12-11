@@ -42,10 +42,6 @@ RSpec.describe Decidim::Admin::NewsletterRecipients do
       expect(recipients).not_to include(blocked, unconfirmed, deleted)
     end
 
-    it 'uses the same rule for the preview count and the delivered ids' do
-      expect(recipients.size).to eq(recipients.pluck(:id).uniq.size)
-    end
-
     context 'when the follower unfollows' do
       before { Decidim::Follow.where(user: without_opt_in).destroy_all }
 

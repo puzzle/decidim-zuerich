@@ -20,8 +20,9 @@
 #
 #   #634: Unsubscribing from a newsletter that was sent to followers of processes with
 #   `follow_counts_as_newsletter_opt_in` removes the user's follows on those processes
-#   and keeps the platform-wide opt-in. Users following none of them (or old tokens
-#   without newsletter id) get Decidim's default: the opt-in is removed.
+#   and keeps the platform-wide opt-in. Tokens without newsletter id (recipients who did
+#   not follow such a process at send time, and tokens from before #634) get Decidim's
+#   default: the opt-in is removed.
 #
 ###
 
@@ -35,16 +36,18 @@ module DecidimZuerich
       raise ActionController::RoutingError, 'Not Found' unless newsletter.sent?
       return if @user.blank?
 
-      @encrypted_token = Decidim::NewsletterEncryptor.sent_at_encrypted(@user.id, newsletter.sent_at, newsletter.id)
+      newsletter_id = newsletter.id if newsletter.opt_in_exempt_follows(@user).exists?
+      @encrypted_token = Decidim::NewsletterEncryptor.sent_at_encrypted(@user.id, newsletter.sent_at, newsletter_id)
     end
 
     def unsubscribe
       user_id, sent_at, newsletter_id = unsubscribe_token_parts
       return render_expired_unsubscribe_token unless Time.zone.at(sent_at.to_i) > 15.days.ago
 
-      user = Decidim::User.find_by(decidim_organization_id: current_organization.id, id: user_id)
-      follows = opt_in_exempt_follows(user, newsletter_id).to_a
-      follows.any? ? unfollow_opt_in_exempt_processes(follows) : unsubscribe_from_newsletters(user)
+      user = current_organization.users.find_by(id: user_id)
+      # The newsletter id is only in the token if the user followed a targeted process with the
+      # setting when it was sent. Such links never touch the opt-in, also when clicked again.
+      newsletter_id.blank? ? unsubscribe_from_newsletters(user) : unfollow_opt_in_exempt_processes(user, newsletter_id)
     end
 
     private
@@ -59,18 +62,8 @@ module DecidimZuerich
       render action: :unsubscribe
     end
 
-    def opt_in_exempt_follows(user, newsletter_id)
-      return Decidim::Follow.none if user.nil? || newsletter_id.blank?
-
-      newsletter = collection.find_by(id: newsletter_id)
-      process_ids = newsletter&.extended_data&.dig('follow_counts_as_newsletter_opt_in_process_ids')
-      return Decidim::Follow.none if process_ids.blank?
-
-      processes = Decidim::ParticipatoryProcess.where(organization: current_organization, id: process_ids)
-      Decidim::Follow.where(user:, followable: processes)
-    end
-
-    def unfollow_opt_in_exempt_processes(follows)
+    def unfollow_opt_in_exempt_processes(user, newsletter_id)
+      follows = Array(collection.find_by(id: newsletter_id)&.opt_in_exempt_follows(user))
       @unfollowed_processes = follows.map(&:followable)
       Decidim::Follow.transaction { follows.each(&:destroy!) }
 
