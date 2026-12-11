@@ -33,6 +33,10 @@ data:
   external:
     ## Example (replace %#= with %=):
     # - "<%#= %x[bundle show vagrant].chomp %>/templates/locales/%{locale}.yml"
+    # Translations shipped by Decidim and the other bundled gems, so keys they define are not "missing".
+    <%- Gem.loaded_specs.values.map(&:full_gem_path).uniq.select { |path| Dir.exist?("#{path}/config/locales") }.each do |path| %>
+    - "<%= path %>/config/locales/%{locale}.yml"
+    <%- end %>
 
   ## Specify the router (see Readme for details). Valid values: conservative_router, pattern_router, or a custom class.
   # router: conservative_router
@@ -93,17 +97,35 @@ search:
 #   deepl_api_key: "48E92789-57A3-466A-9959-1A1A1A1A1A1A"
 
 ## Do not consider these keys missing:
-# ignore_missing:
-# - 'errors.messages.{accepted,blank,invalid,too_short,too_long}'
-# - '{devise,simple_form}.*'
+ignore_missing:
+  # Optional override with `default: [:votes_count]` fallback, see allow_html_in_votes_count.html.erb.deface
+  - 'decidim.budgets.order.status.votes_count_html'
+  # `I18n.t(:default, scope: 'decidim_zuerich.reply_to')` in application_mailer_override.rb; the scanner misses the scope
+  - 'default'
 
 ## Consider these keys used:
-# ignore_unused:
-# - 'activerecord.attributes.*'
-# - '{devise,kaminari,will_paginate}.*'
-# - 'simple_form.{yes,no}'
-# - 'simple_form.{placeholders,hints,labels}.*'
-# - 'simple_form.{error_notification,required}.:'
+ignore_unused:
+  # Looked up dynamically or by Decidim naming convention
+  - 'activemodel.attributes.{content_block_attachment,participatory_process}.*'
+  - 'decidim.components.*.settings.*'
+  - 'decidim.content_blocks.*.name'
+  - 'decidim.newsletter_templates.{multi_tenant,test}.*'
+  - 'decidim.system.organizations.omniauth_settings.*'
+  - 'decidim_zuerich.{devise,reply_to}.*'
+  # Overrides of translations defined by Decidim and the other gems. Their code is not scanned,
+  # so these are used if the gem still defines the key. Overrides of keys a gem dropped are reported.
+  <%-
+    require 'yaml'
+    flatten = lambda do |tree, prefix = nil|
+      tree.flat_map { |key, value| full = [prefix, key].compact.join('.'); value.is_a?(Hash) ? flatten.(value, full) : [full] }
+    end
+    keys_in = ->(files) { files.flat_map { |file| (YAML.load_file(file, aliases: true, permitted_classes: [Symbol, Date]) || {}).values.flat_map { flatten.(_1 || {}) } } }
+    gem_files = Gem.loaded_specs.values.map(&:full_gem_path).uniq.flat_map { Dir["#{_1}/config/locales/en.yml"] }
+    overrides = keys_in.(Dir['config/locales/*.yml']) & keys_in.(gem_files)
+  -%>
+  <%- overrides.uniq.sort.each do |key| -%>
+  - '<%= key %>'
+  <%- end -%>
 
 ## Exclude these keys from the `i18n-tasks eq-base' report:
 # ignore_eq_base:

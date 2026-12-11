@@ -1,65 +1,24 @@
-# Files in the config/locales directory are used for internationalization
-# and are automatically loaded by Rails. If you want to use locales other
-# than English, add the necessary files in this directory.
-#
-# To use the locales, use `I18n.t`:
-#
-#     I18n.t 'hello'
-#
-# In views, this is aliased to just `t`:
-#
-#     <%= t('hello') %>
-#
-# To use a different locale, set it with `I18n.locale`:
-#
-#     I18n.locale = :es
-#
-# This would use the information in config/locales/es.yml.
-#
-# The following keys must be escaped otherwise they will not be retrieved by
-# the default I18n backend:
-#
-# true, false, on, off, yes, no
-#
-# Instead, surround them with single quotes.
-#
-# en:
-#   'true': 'foo'
-#
-# To learn more, please read the Rails Internationalization guide
-# available at http://guides.rubyonrails.org/i18n.html.
-
+---
 en:
-  custom_fields:
-    budget:
-      placeholder: Please choose a budget
-      label: Budget
-      help: This is the help text
-      option-1: Option 1
-      option-2: Option 2
-      option-3: Option 3
-      option-4: Option 4
+  activemodel:
+    attributes:
+      content_block_attachment:
+        logo: Logo
+      participatory_process:
+        follow_counts_as_newsletter_opt_in: Followers receive this process's newsletters without the platform-wide newsletter opt-in
   decidim:
     admin:
       filters:
         state_eq:
           label: State
+      newsletters:
+        select_recipients_to_deliver:
+          warning: "<strong>Attention:</strong> This newsletter will only be sent to users that have activated <em>I want to receive newsletters</em> in their notifications settings. Exception: followers of processes with the setting <em>Followers receive this process's newsletters without the platform-wide newsletter opt-in</em> receive it even without that setting."
     budgets:
       projects:
         budget_confirm:
           are_you_sure: Do you agree?
-        budget_summary:
-          description: What projects would you allocate budget to? Vote on as many ideas as you wish before reaching the total spendable sum. You must invest at least CHF {}.-. Confirm your final selction by clicking on "Vote".
-          title: Decide on the budget!
     components:
-      proposals:
-        settings:
-          global:
-            default_view_mode_options:
-              automatic: Automatic (grid if attachments are allowed, list otherwise)
-              grid: Grid with images
-              list: List
-            default_view_mode: Default view mode for the list of proposals
       accountability:
         name: Implementation
       budgets:
@@ -76,27 +35,34 @@ en:
             offensive: It is racist, anti-semitic, sexist, homophobic or otherwise discriminating or threatening.
             spam: It is obviously spam, unsolicited advertising or similar.
           title: Report a problem
+      proposals:
+        settings:
+          global:
+            default_view_mode: Default view mode for the list of proposals
+            default_view_mode_options:
+              automatic: Automatic (grid if attachments are allowed, list otherwise)
+              grid: Grid with images
+              list: List
+      surveys:
+        settings:
+          global:
+            notified_email: Send notification emails to
     content_blocks:
       last_blog_posts:
         name: Latest blog posts
         title: Latest blog posts
-        view_all: View all
     devise:
       omniauth_registrations:
         new:
           nickname_help: Your alias on "%{organization}". May not contain spaces or special characters.
-          password_help: "%{minimun_characters} characters minimum, must not be too common (e.g. 123456) and must be different from your nickname and your email."
           username_help: Public name that appears on your posts. In order to guarantee anonymity, you may choose any name.
       registrations:
         new:
-          nickname_help: Your alias on "%{organization}". May not contain spaces or special characters.
-          password_help: "%{minimun_characters} characters minimum, must not be too common (e.g. 123456) and must be different from your nickname and your email."
           username_help: Public name that appears on your posts. In order to guarantee anonymity, you may choose any name.
       shared:
         newsletter_modal:
           buttons:
             check: Keep unchecked
-            unckeck: Check and continue
           notice: |-
             <p>Hey, are you sure you don't want to receive a newsletter?<br>
             Please consider ticking the newsletter checkbox below again. It is very important for us that you can receive occasional emails to make important announcements. You can always change this on your notification settings page.</p>
@@ -115,58 +81,62 @@ en:
         comment_created:
           email_subject: "%{author_name} posted a comment to «%{resource_title}»."
           notification_title: <a href="%{author_path}"> posted a comment to «%{author_name} %{author_nickname}</a> in <a href="%{resource_path}">%{resource_title}</a>».
-      groups:
-        join_request_created:
-          email_intro: Someone requested to join the group «%{user_group_name}». You can accept or reject it from the <a href="%{resource_url}">group members page</a>.
-          email_subject: Someone requested to join the group «%{user_group_name}»!
-          notification_title: Someone requested to join the group «%{user_group_name}». You can accept or reject it from the <a href="%{resource_path}">group members page</a>.
-      proposals:
-        proposal_accepted:
-          affected_user:
-            email_intro: 'Your proposal «%{resource_title}» has been accepted. You can read the answer in this page:'
-            notification_title: Your proposal «<a href="%{resource_path}">%{resource_title}</a>» has been accepted.
-        proposal_evaluating:
-          follower:
-            notification_title: The proposal «<a href="%{resource_path}">%{resource_title}</a>» is being evaluated.
-        proposal_published_for_space:
-          email_intro: The proposal «%{resource_title}» has been added to «%{participatory_space_title}» that you are following.
-          notification_title: The proposal «<a href="%{resource_path}">%{resource_title}</a>» has been added to «%{participatory_space_title}».
-        proposal_rejected:
-          follower:
-            notification_title: The proposal «<a href="%{resource_path}">%{resource_title}</a>» has been rejected.
       participatory_process:
         step_activated:
           email_intro: 'The phase «%{resource_title}» has been activated for «%{participatory_space_title}». You can see it from this page:'
           notification_title: The phase «%{resource_title}» has been activated for «<a href="%{resource_path}">%{participatory_space_title}</a>».
+      proposals:
+        proposal_published_for_space:
+          email_intro: The proposal «%{resource_title}» has been added to «%{participatory_space_title}» that you are following.
+          notification_title: The proposal «<a href="%{resource_path}">%{resource_title}</a>» has been added to «%{participatory_space_title}».
     follows:
       create:
         participatory_space: Already following %{space_name}
     menu:
       help: Info & Help
+    newsletter_templates:
+      multi_tenant:
+        body_preview: |-
+          Every day we do our best to get you to your destination safely and on time. But we don't always know exactly what you expect from our services. To find out, we launched the VBZ-Fahrgaststimme. Every year we would like to ask for your opinion on various topics in four to six surveys.
+          <br><br>
+          The current survey is about <b>«Connections and punctuality»</b>.
+        conclusion_preview: |-
+          The survey is open until %{date}. Take part by clicking the link above.
+          <br><br>
+          Afterwards we publish all results <a href="%{result_link}">%{result_text}</a>
+        cta_text_preview: Google
+        introduction_preview: Hello %{name}
+        name: MultiTenant
+      multi_tenant_settings_form:
+        banner_color_bottom: Banner color (bottom)
+        banner_color_top: Banner color (top)
+        body: Body
+        conclusion: Conclusion
+        cta_text: Link text
+        cta_url: Link URL
+        introduction: Introduction
+        logo: Logo
+        main_image: Main image
+      test:
+        body_preview: Content of the test email
+        cta_text_preview: Google
+        introduction_preview: Introduction of the test email
+        name: Playground
+      test_settings_form:
+        body: Body
+        cta_text: Call To Action button text
+        cta_url: Call To Action button URL
+        interpolations_hint: 'Hint: You can use "%{name}" anywhere in the introduction, body, CTA text or subject and it will be replaced by the recipient''s name.'
+        introduction: Introduction
+        main_image: Main image
     pages:
       home:
         footer_sub_hero:
-          footer_sub_hero_body: Develop ideas. Discuss. Decide.
-          footer_sub_hero_headline: '%{organization} - your participatory platform.'
+          footer_sub_hero_headline: "%{organization} - your participatory platform."
       index:
         subheading: Here you will find questions and answers about %{name}.
-      terms_and_conditions:
-        form:
-          agreement: Agree
-          legend: I agree to the terms and conditions of use
-        refuse:
-          modal_button: Refuse
-    participatory_processes:
-      index:
-        participatory_process_group:
-          more_info: See more
-      participatory_process_groups:
-        highlighted_meetings:
-          past_meetings_meetings: Past events
-          upcoming_meetings: Upcoming events
     participatory_spaces:
       highlighted_meetings:
-        past_meetings_meetings: Past events
         upcoming_meetings: Upcoming events
     proposals:
       proposals:
@@ -178,46 +148,56 @@ en:
           fields:
             tenant_type: special features
       organizations:
-        tenant_type:
-          none: None
         omniauth_settings:
           oidc:
-            issuer: Issuer URL (e.g. https://login.integ.stadt-zuerich.ch:443/login/op)
             client_id: Client ID
             client_secret: Client secret
+            issuer: Issuer URL (e.g. https://login.integ.stadt-zuerich.ch:443/login/op)
             redirect_url: Redirect URL (e.g. https://my.decidim.domain/users/auth/oidc/callback)
+        tenant_type:
+          none: None
+  decidim_zuerich:
+    newsletters:
+      unsubscribe_follows:
+        already_unfollowed: You already no longer follow the processes of this newsletter and will not receive their newsletters.
+        opt_in_unchanged: Your other newsletter settings remain unchanged. To receive these newsletters again, follow the process again.
+        unfollowed: 'You no longer follow these processes and will not receive their newsletters: %{processes}.'
+      unsubscribe_not_applied:
+        already_unsubscribed: You have already unsubscribed from the newsletter.
+        expired: This unsubscribe link has expired.
+        settings_unchanged_html: Your settings were not changed. You can unsubscribe from newsletters at any time in your <a href="%{link}">notification settings</a> or stop following a process.
+    participatory_processes:
+      admin:
+        form:
+          follow_counts_as_newsletter_opt_in_help: Following this process counts as consent for newsletters sent to its followers. All other newsletters still require the platform-wide newsletter opt-in.
+          newsletter: Newsletter
+    reply_to:
+      default: ''
+      meinquartier: kontakt@meinquartier.zuerich
+      mitwirken: mitwirken-kontakt@zuerich.ch
+    surveys:
+      survey_answered_mailer:
+        answered:
+          answered_survey: Someone answered the survey "%{survey_name}".
+          subject: New answer to the survey "%{survey_name}"
+          view: View survey
+    verifications:
+      sms:
+        aspsms_gateway:
+          sms_originator_max_11_alphabetic_characters: DECIDIM
+          sms_text: "%{code} is your access code for %{organization}"
   devise:
+    mailer:
+      confirmation_instructions:
+        subject: Confirm E-Mail
+      reset_password_instructions:
+        action: Change my password
+        greeting: Hello %{recipient}!
+        instruction: 'Someone has requested a link to reset the password connected to this account. You can do this by clicking the following link:'
+        instruction_2: If you did not request this change, you may ignore this email.
+        instruction_3: Your password will only reset once you click the link and set a new one.
+        subject: Reset password
     shared:
       links:
         log_in_with_provider: Log in via "Mein Konto"
         log_in_with_provider_button: Mein Konto
-    mailer:
-      confirmation_instructions:
-        subject: "Confirm E-Mail"
-      reset_password_instructions:
-        action: Change my password
-        greeting: Hello %{recipient}!
-        instruction: "Someone has requested a link to reset the password connected to this account. You can do this by clicking the following link:"
-        instruction_2: If you did not request this change, you may ignore this email.
-        instruction_3: Your password will only reset once you click the link and set a new one.
-        subject: Reset password
-  decidim_zuerich:
-    devise:
-      # mitwirken: null
-      # meinquartier: null
-    verifications:
-      sms:
-        aspsms_gateway:
-          sms_text: '%{code} is your access code for %{organization}'
-          sms_originator_max_11_alphabetic_characters: DECIDIM
-    reply_to: mitwirken-kontakt@zuerich.ch
-  hello: "Hello world"
-  layouts:
-    decidim:
-      header:
-        close_menu: Close menu
-      cookie_warning:
-        description_html: This site uses cookies. By continuing to browse the site, you agree to our use of cookies. We also use Matomo for anonymous user statistics. Find out more about it %{link}.
-        link_label: here
-        ok: I agree
-  total_budget: Total budget CHF

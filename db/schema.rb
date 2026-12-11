@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_07_16_131816) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_10_100000) do
   create_schema "tiger"
   create_schema "tiger_data"
   create_schema "topology"
@@ -1713,6 +1713,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_07_16_131816) do
     t.integer "follows_count", default: 0, null: false
     t.bigint "decidim_participatory_process_type_id"
     t.datetime "deleted_at"
+    t.boolean "follow_counts_as_newsletter_opt_in", default: false, null: false
     t.index ["decidim_area_id"], name: "index_decidim_participatory_processes_on_decidim_area_id"
     t.index ["decidim_organization_id", "slug"], name: "index_unique_process_slug_and_organization", unique: true
     t.index ["decidim_organization_id"], name: "index_decidim_processes_on_decidim_organization_id"

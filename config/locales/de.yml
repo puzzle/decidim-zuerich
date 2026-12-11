@@ -1,65 +1,25 @@
-# Files in the config/locales directory are used for internationalization
-# and are automatically loaded by Rails. If you want to use locales other
-# than English, add the necessary files in this directory.
-#
-# To use the locales, use `I18n.t`:
-#
-#     I18n.t 'hello'
-#
-# In views, this is aliased to just `t`:
-#
-#     <%= t('hello') %>
-#
-# To use a different locale, set it with `I18n.locale`:
-#
-#     I18n.locale = :es
-#
-# This would use the information in config/locales/es.yml.
-#
-# The following keys must be escaped otherwise they will not be retrieved by
-# the default I18n backend:
-#
-# true, false, on, off, yes, no
-#
-# Instead, surround them with single quotes.
-#
-# en:
-#   'true': 'foo'
-#
-# To learn more, please read the Rails Internationalization guide
-# available at http://guides.rubyonrails.org/i18n.html.
-
+---
 de:
   activemodel:
     attributes:
-      organization:
-        delete_admin_logs: Löschen von Admin-Protokollen zulassen
-        delete_admin_logs_after: Admin-Protokolle löschen nach (Tage, standardmässig 365)
-        delete_inactive_users: Inaktive Teilnehmende löschen
-        delete_inactive_users_after: Inaktive Teilnehmende löschen nach (Tage, standardmässig 390)
-        delete_inactive_users_email_after: E-Mail zur bevorstehenden Konto-Löschung versenden nach Inaktivität von (Tagen, standardmässig 365)
-    errors:
-      internal_server_error:
-        try_later: Bitte versuchen Sie es später nochmal.
-      not_found:
-        content_doesnt_exist: Diese Seite wurde leider nicht gefunden. Wir bitten um Verständnis.
-        title: Entschuldigung!
-      models:
-        user:
-          attributes:
-            textcaptcha_answer:
-              expired: Sie haben zu lange gebraucht, um die Frage zu beantworten. Bitte versuchen Sie es erneut.
-              incorrect: Die Antwort ist leider nicht korrekt, bitte versuchen Sie es erneut.
+      content_block_attachment:
+        logo: Logo
+      participatory_process:
+        follow_counts_as_newsletter_opt_in: Followers erhalten die Newsletter dieses Prozesses ohne plattformweites Newsletter-Opt-in
   decidim:
+    admin:
+      newsletters:
+        select_recipients_to_deliver:
+          warning: "<strong>Achtung:</strong> Dieser Newsletter wird nur an Benutzer gesendet, die <em>Ich möchte Newsletter empfangen</em> in ihren Benachrichtigungseinstellungen aktiviert haben. Ausnahme: Follower von Prozessen mit der Einstellung <em>Followers erhalten die Newsletter dieses Prozesses ohne plattformweites Newsletter-Opt-in</em> erhalten ihn auch ohne diese Einstellung."
     components:
       proposals:
         settings:
           global:
+            default_view_mode: Standard-Ansichtsmodus für die Liste der Vorschläge
             default_view_mode_options:
               automatic: Automatisch (falls Anhänge erlaubt sind dann Gitter, sonst Liste)
               grid: Gitter mit Bildern
               list: Liste
-            default_view_mode: Standard-Ansichtsmodus für die Liste der Vorschläge
       surveys:
         settings:
           global:
@@ -68,68 +28,74 @@ de:
       last_blog_posts:
         name: Aktuellste Blog-Einträge
         title: Aktuellste Blog-Einträge
-        view_all: Alle anzeigen
-    devise:
-     registrations:
-       new:
-         captcha_legend: Sicherheitsfrage
-         captcha_instructions: Bitte beantworten Sie die folgende Sicherheitsfrage (Spamschutz).
-         textcaptcha_answer: Antwort
     newsletter_templates:
-      test:
-        name: Spielplatz
-        introduction_preview: Einführung der Test Mail
-        cta_text_preview: Google
-        body_preview: Inhalt der Test Mail
-
       multi_tenant:
-        name: MultiTenant
-        introduction_preview: Hallo %{name}
         body_preview: |-
           Jeden Tag setzen wir uns dafür ein, dich pünktlich und sicher an dein Ziel zu bringen. Aber nicht immer wissen wir genau, was deine Wünsche an unser Angebot und unsere Dienstleistungen sind. Um diese besser kennenzulernen, haben wir die VBZ-Fahrgaststimme ins Leben gerufen. Dazu möchten wir jährlich in vier bis sechs Umfragen deine Meinung zu verschiedenen Themen einholen.
           <br><br>
           Die aktuelle Umfrage befasst sich mit dem Thema <b>«Anschlüsse und Pünktlichkeit»</b>.
-
-        cta_text_preview: Google
         conclusion_preview: |-
           Die Umfrage ist bis zum %{date} geöffnet. Nimm teil, in dem du auf den obenstehenden Link drückst.
           <br><br>
           Wir veröffentlichen anschliessend alle Auswertungen <a href="%{result_link}">%{result_text}</a>
-
+        cta_text_preview: Google
+        introduction_preview: Hallo %{name}
+        name: MultiTenant
       multi_tenant_settings_form:
+        banner_color_bottom: Bannerfarbe unten
+        banner_color_top: Bannerfarbe oben
+        body: Haupttext
+        conclusion: Schluss
         cta_text: Link Text
         cta_url: Link URL
-
-    participatory_processes:
-      index:
-        participatory_process_group:
-          more_info: Mehr anzeigen
+        introduction: Einführung
+        logo: Logo
+        main_image: Hauptbild
+      test:
+        body_preview: Inhalt der Test Mail
+        cta_text_preview: Google
+        introduction_preview: Einführung der Test Mail
+        name: Spielplatz
+      test_settings_form:
+        body: Haupttext
+        cta_text: Text der Aktionsaufruf-Schaltfläche
+        cta_url: URL der Aktionsaufruf-Schaltfläche
+        interpolations_hint: 'Tipp: Sie können „%{name}“ an beliebiger Stelle in der Einführung, im Hauptteil, CTA-Text oder Betreff verwenden und es wird durch den Namen des Empfängers ersetzt.'
+        introduction: Einführung
+        main_image: Hauptbild
     system:
       models:
         organization:
           fields:
             tenant_type: special features
       organizations:
-        tenant_type:
-          none: None
         omniauth_settings:
           oidc:
-            issuer: Issuer URL (e.g. https://login.integ.stadt-zuerich.ch:443/login/op)
             client_id: Client ID
             client_secret: Client secret
+            issuer: Issuer URL (e.g. https://login.integ.stadt-zuerich.ch:443/login/op)
             redirect_url: Redirect URL (e.g. https://my.decidim.domain/users/auth/oidc/callback)
+        tenant_type:
+          none: None
   decidim_zuerich:
-    devise:
-      # mitwirken: null
-      # meinquartier: null
-    maps:
-      gis_zh:
-        basiskarte_schraeg: Stadt Zürich Basiskarte
-        orthofoto: Stadt Zürich Luftbild
+    newsletters:
+      unsubscribe_follows:
+        already_unfollowed: Sie folgen den Prozessen dieses Newsletters bereits nicht mehr und erhalten deren Newsletter nicht mehr.
+        opt_in_unchanged: Ihre übrigen Newsletter-Einstellungen bleiben unverändert. Um die Newsletter wieder zu erhalten, können Sie dem Prozess erneut folgen.
+        unfollowed: 'Sie folgen diesen Prozessen nicht mehr und erhalten deren Newsletter nicht mehr: %{processes}.'
+      unsubscribe_not_applied:
+        already_unsubscribed: Sie sind bereits vom Newsletter abgemeldet.
+        expired: Dieser Abmeldelink ist abgelaufen.
+        settings_unchanged_html: Ihre Einstellungen wurden nicht geändert. Sie können Newsletter jederzeit in den <a href="%{link}">Benachrichtigungseinstellungen</a> abbestellen oder einem Prozess nicht mehr folgen.
     participatory_processes:
-      participatory_process_helper:
-        step_dates:
-          no_dates: Kein Datum angegeben
+      admin:
+        form:
+          follow_counts_as_newsletter_opt_in_help: Das Folgen dieses Prozesses gilt als Zustimmung für Newsletter, die an die Follower dieses Prozesses gehen. Für alle anderen Newsletter bleibt das plattformweite Newsletter-Opt-in nötig.
+          newsletter: Newsletter
+    reply_to:
+      default: ''
+      meinquartier: kontakt@meinquartier.zuerich
+      mitwirken: mitwirken-kontakt@zuerich.ch
     surveys:
       survey_answered_mailer:
         answered:
@@ -139,16 +105,23 @@ de:
     verifications:
       sms:
         aspsms_gateway:
-          sms_text: '%{code} ist Ihr Zugangscode auf %{organization}'
           sms_originator_max_11_alphabetic_characters: DECIDIM
-    reply_to:
-      default:
-      mitwirken: mitwirken-kontakt@zuerich.ch
-      meinquartier: kontakt@meinquartier.zuerich
+          sms_text: "%{code} ist Ihr Zugangscode auf %{organization}"
   devise:
     shared:
       links:
         log_in_with_provider: Mit "Mein Konto" anmelden
         log_in_with_provider_button: Mein Konto
-  hello: "Hello world"
-...
+  layouts:
+    decidim:
+      data_consent:
+        details:
+          columns:
+            expiration: Ablauf
+          items:
+            _session_id:
+              expiration: Sitzung
+            decidim-consent:
+              expiration: 1 Jahr
+            pwaInstallPromptSeen:
+              expiration: dauerhaft
