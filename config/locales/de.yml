@@ -83,6 +83,10 @@ de:
         already_unfollowed: Sie folgen den Prozessen dieses Newsletters bereits nicht mehr und erhalten deren Newsletter nicht mehr.
         opt_in_unchanged: Ihre übrigen Newsletter-Einstellungen bleiben unverändert. Um die Newsletter wieder zu erhalten, können Sie dem Prozess erneut folgen.
         unfollowed: 'Sie folgen diesen Prozessen nicht mehr und erhalten deren Newsletter nicht mehr: %{processes}.'
+      unsubscribe_not_applied:
+        already_unsubscribed: Sie sind bereits vom Newsletter abgemeldet.
+        expired: Dieser Abmeldelink ist abgelaufen.
+        settings_unchanged_html: Ihre Einstellungen wurden nicht geändert. Sie können Newsletter jederzeit in den <a href="%{link}">Benachrichtigungseinstellungen</a> abbestellen oder einem Prozess nicht mehr folgen.
     participatory_processes:
       admin:
         form:

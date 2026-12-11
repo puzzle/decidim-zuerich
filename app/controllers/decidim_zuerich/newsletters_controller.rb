@@ -24,6 +24,9 @@
 #   not follow such a process at send time, and tokens from before #634) get Decidim's
 #   default: the opt-in is removed.
 #
+#   Expired links and links of users who already unsubscribed get their own page; Decidim's
+#   page claims the settings were updated, contradicting its own error alert.
+#
 ###
 
 module DecidimZuerich
@@ -59,7 +62,13 @@ module DecidimZuerich
 
     def render_expired_unsubscribe_token
       flash.now[:alert] = t('newsletters.unsubscribe.token_error', scope: 'decidim')
-      render action: :unsubscribe
+      render_unsubscribe_not_applied(:expired)
+    end
+
+    # Decidim renders its "we updated your subscription" page here, which contradicts the alert.
+    def render_unsubscribe_not_applied(reason, status: :ok)
+      @reason = reason
+      render 'decidim_zuerich/newsletters/unsubscribe_not_applied', status:
     end
 
     def unfollow_opt_in_exempt_processes(user, newsletter_id)
@@ -80,7 +89,7 @@ module DecidimZuerich
 
         on(:invalid) do
           flash.now[:alert] = t('newsletters.unsubscribe.error', scope: 'decidim')
-          render action: :unsubscribe, status: :unprocessable_entity
+          render_unsubscribe_not_applied(:already_unsubscribed, status: :unprocessable_entity)
         end
       end
     end

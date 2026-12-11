@@ -38,6 +38,18 @@ RSpec.describe 'Newsletters' do
     get '/newsletters/unsubscribe', params: { u: token }
   end
 
+  def text(key)
+    I18n.t("decidim_zuerich.newsletters.unsubscribe_not_applied.#{key}", locale: :en, link: '')
+  end
+
+  shared_examples 'a page saying nothing changed' do |reason|
+    it 'says why and that the settings are unchanged' do
+      expect(response.body).to include(text(reason))
+      expect(response.body).to include('Your settings were not changed')
+      expect(response.body).not_to include('We have updated your subscription preferences')
+    end
+  end
+
   describe 'GET /newsletters/:id' do
     def token_in_page
       login_as user, scope: :user
@@ -137,12 +149,14 @@ RSpec.describe 'Newsletters' do
     context 'with an expired token' do
       before { follow(flagged) }
 
-      it 'changes nothing' do
-        unsubscribe_with(token(sent_at: 16.days.ago))
+      before { unsubscribe_with(token(sent_at: 16.days.ago)) }
 
+      it 'changes nothing' do
         expect(user.reload.newsletter_notifications_at).to be_present
         expect(followed_processes).to contain_exactly(flagged)
       end
+
+      it_behaves_like 'a page saying nothing changed', :expired
     end
   end
 
@@ -156,6 +170,17 @@ RSpec.describe 'Newsletters' do
 
       expect(user.reload.newsletter_notifications_at).to be_nil
       expect(followed_processes).to contain_exactly(flagged)
+    end
+
+    context 'when already unsubscribed' do
+      before do
+        user.update!(newsletter_notifications_at: nil)
+        unsubscribe_with(token(newsletter_id: nil))
+      end
+
+      it { expect(response).to have_http_status(:unprocessable_entity) }
+
+      it_behaves_like 'a page saying nothing changed', :already_unsubscribed
     end
   end
 end
