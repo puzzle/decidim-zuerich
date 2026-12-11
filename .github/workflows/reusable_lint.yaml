@@ -9,7 +9,8 @@ permissions:
 
 jobs:
   lint:
-    runs-on: 'ubuntu-latest'
+    # Pinned: ruby/setup-ruby has no prebuilt Ruby 3.3.4 for ubuntu-26.04 (ubuntu-latest); unpin with the Ruby upgrade
+    runs-on: 'ubuntu-24.04'
 
     # services:
     #   postgres:
