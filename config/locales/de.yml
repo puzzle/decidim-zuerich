@@ -152,3 +152,16 @@ de:
         log_in_with_provider_button: Mein Konto
   hello: "Hello world"
 ...
+  layouts:
+    decidim:
+      data_consent:
+        details:
+          columns:
+            expiration: Ablauf
+          items:
+            _session_id:
+              expiration: Sitzung
+            decidim-consent:
+              expiration: 1 Jahr
+            pwaInstallPromptSeen:
+              expiration: dauerhaft
