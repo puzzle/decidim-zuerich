@@ -37,6 +37,13 @@ RSpec.describe Decidim::NewsletterMailer do
       before { newsletter.template.update!(manifest_name: template) }
 
       it_behaves_like 'a newsletter with the newsletter id in the token of followers'
+
+      it 'renders the admin template preview' do
+        manifest = Decidim.content_blocks.for(:newsletter_template).find { _1.name.to_s == template }
+        preview = Decidim::Admin::FakeNewsletter.new(organization, manifest)
+
+        expect(described_class.newsletter(user, preview, true).body.decoded).to include('unsubscribe')
+      end
     end
   end
 end
