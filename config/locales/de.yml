@@ -32,6 +32,8 @@
 de:
   activemodel:
     attributes:
+      content_block_attachment:
+        logo: Logo
       organization:
         delete_admin_logs: Löschen von Admin-Protokollen zulassen
         delete_admin_logs_after: Admin-Protokolle löschen nach (Tage, standardmässig 365)

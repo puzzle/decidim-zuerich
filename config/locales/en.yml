@@ -30,6 +30,10 @@
 # available at http://guides.rubyonrails.org/i18n.html.
 
 en:
+  activemodel:
+    attributes:
+      content_block_attachment:
+        logo: Logo
   custom_fields:
     budget:
       placeholder: Please choose a budget
