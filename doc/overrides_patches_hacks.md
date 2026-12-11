@@ -38,3 +38,5 @@ Hier sammeln wir alle Fixes zusammen mit den Gründen warum wir sie brauchen und
 # Archivierte Fixes
 | Grund | Commit | Anmerkungen |
 | ----- | ------ | ----------- |
+| Pre-0.28 Views entfernt, nicht mehr gerendert (`groups/_form`, `_main_footer`, `_mini_footer`) | [f65e7100](https://github.com/puzzle/decidim-zuerich/commit/f65e7100aada669a00d56cbd47c6b15b28909df3) | - |
+| Pre-0.28 Override von `highlighted_assemblies/show.erb` entfernt (rief entfernte Methode auf) | [acca35b2](https://github.com/puzzle/decidim-zuerich/commit/acca35b20412c02c47cee2d34fb7f122b16fd493) | - |
