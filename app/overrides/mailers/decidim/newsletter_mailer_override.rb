@@ -37,7 +37,8 @@ Decidim::NewsletterMailer.class_eval do
       elsif Decidim.config.track_newsletter_links
         custom_url_for_mail_root(@organization, @newsletter.id)
       end
-    newsletter_id = @newsletter.id if @newsletter.opt_in_exempt_follows(@user).exists?
+    # Previews pass a Decidim::Admin::FakeNewsletter and get an expired token anyway (sent_at nil).
+    newsletter_id = @newsletter.id if !@preview && @newsletter.opt_in_exempt_follows(@user).exists?
     @encrypted_token = Decidim::NewsletterEncryptor.sent_at_encrypted(@user.id, @newsletter.sent_at, newsletter_id)
 
     with_user(user) do
