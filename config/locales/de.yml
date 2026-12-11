@@ -2,6 +2,8 @@
 de:
   activemodel:
     attributes:
+      content_block_attachment:
+        logo: Logo
       participatory_process:
         follow_counts_as_newsletter_opt_in: Followers erhalten die Newsletter dieses Prozesses ohne plattformweites Newsletter-Opt-in
   decidim:

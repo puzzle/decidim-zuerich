@@ -106,7 +106,7 @@ ignore_missing:
 ## Consider these keys used:
 ignore_unused:
   # Looked up dynamically or by Decidim naming convention
-  - 'activemodel.attributes.participatory_process.*'
+  - 'activemodel.attributes.{content_block_attachment,participatory_process}.*'
   - 'decidim.components.*.settings.*'
   - 'decidim.content_blocks.*.name'
   - 'decidim.newsletter_templates.{multi_tenant,test}.*'
