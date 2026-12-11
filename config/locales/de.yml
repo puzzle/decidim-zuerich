@@ -7,6 +7,10 @@ de:
       participatory_process:
         follow_counts_as_newsletter_opt_in: Followers erhalten die Newsletter dieses Prozesses ohne plattformweites Newsletter-Opt-in
   decidim:
+    admin:
+      newsletters:
+        select_recipients_to_deliver:
+          warning: "<strong>Achtung:</strong> Dieser Newsletter wird nur an Benutzer gesendet, die <em>Ich möchte Newsletter empfangen</em> in ihren Benachrichtigungseinstellungen aktiviert haben. Ausnahme: Follower von Prozessen mit der Einstellung <em>Followers erhalten die Newsletter dieses Prozesses ohne plattformweites Newsletter-Opt-in</em> erhalten ihn auch ohne diese Einstellung."
     components:
       proposals:
         settings:
@@ -103,3 +107,16 @@ de:
       links:
         log_in_with_provider: Mit "Mein Konto" anmelden
         log_in_with_provider_button: Mein Konto
+  layouts:
+    decidim:
+      data_consent:
+        details:
+          columns:
+            expiration: Ablauf
+          items:
+            _session_id:
+              expiration: Sitzung
+            decidim-consent:
+              expiration: 1 Jahr
+            pwaInstallPromptSeen:
+              expiration: dauerhaft

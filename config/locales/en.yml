@@ -11,6 +11,9 @@ en:
       filters:
         state_eq:
           label: State
+      newsletters:
+        select_recipients_to_deliver:
+          warning: "<strong>Attention:</strong> This newsletter will only be sent to users that have activated <em>I want to receive newsletters</em> in their notifications settings. Exception: followers of processes with the setting <em>Followers receive this process's newsletters without the platform-wide newsletter opt-in</em> receive it even without that setting."
     budgets:
       projects:
         budget_confirm:
