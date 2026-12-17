@@ -1,0 +1,5 @@
+<ul>
+  <% processes.each do |process| %>
+    <li><%= link_to translated_attribute(process.title), Decidim::ResourceLocatorPresenter.new(process).path %></li>
+  <% end %>
+</ul>

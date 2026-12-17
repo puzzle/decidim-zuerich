@@ -6,7 +6,8 @@
     <div class="editor-content">
       <div class="rich-text-display">
         <% if @unfollowed_processes.any? %>
-          <%= t("decidim_zuerich.newsletters.unsubscribe_follows.unfollowed", processes: @unfollowed_processes.map { |process| translated_attribute(process.title) }.to_sentence) %>
+          <%= t("decidim_zuerich.newsletters.unsubscribe_follows.unfollowed") %>
+          <%= render "decidim_zuerich/newsletters/processes", processes: @unfollowed_processes %>
         <% else %>
           <%= t("decidim_zuerich.newsletters.unsubscribe_follows.already_unfollowed") %>
         <% end %>
