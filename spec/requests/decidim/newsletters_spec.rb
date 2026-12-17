@@ -149,13 +149,35 @@ RSpec.describe 'Newsletters' do
   describe 'GET /newsletters/unsubscribe with a token without newsletter id' do
     # Recipients who did not follow a targeted process with the setting, general newsletters,
     # and links sent before #634.
-    before { follow(flagged) }
+    before { follow(flagged, unrelated) }
 
     it "keeps Decidim's default: removes the opt-in and keeps the follows" do
       unsubscribe_with(token(newsletter_id: nil))
 
       expect(user.reload.newsletter_notifications_at).to be_nil
-      expect(followed_processes).to contain_exactly(flagged)
+      expect(followed_processes).to contain_exactly(flagged, unrelated)
+    end
+
+    it 'lists the followed processes with the setting whose newsletters keep coming' do
+      flagged.update!(title: { 'en' => 'Fahrgaststimme' })
+      unrelated.update!(title: { 'en' => 'Velostadt' })
+      unsubscribe_with(token(newsletter_id: nil))
+
+      still_followed = I18n.t('decidim_zuerich.newsletters.unsubscribe_keeps_follows.still_followed', locale: :en)
+      expect(response.body).to include(still_followed)
+      expect(response.body).to include('Fahrgaststimme')
+      expect(response.body).not_to include('Velostadt')
+      expect(response.body).not_to include('you will no longer receive newsletters')
+    end
+
+    context 'when following no process with the setting' do
+      before { Decidim::Follow.where(user:, followable: flagged).destroy_all }
+
+      it "shows Decidim's page" do
+        unsubscribe_with(token(newsletter_id: nil))
+
+        expect(response.body).to include('you will no longer receive newsletters')
+      end
     end
   end
 end
