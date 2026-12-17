@@ -15,6 +15,10 @@
 #   "we updated your subscription preferences" page right below its own error alert.
 #   These cases get their own page saying that nothing was changed.
 #
+#   Decidim unsubscribes when the link is opened (GET). Mail link scanners (e.g. Outlook Safe
+#   Links) open links in newsletters, which unsubscribed people who never clicked. Opening the
+#   link now asks; the button posts to the same path (route in config/routes.rb).
+#
 ###
 
 module DecidimZuerich
@@ -22,11 +26,10 @@ module DecidimZuerich
   module NewslettersController
     def unsubscribe
       user_id, sent_at = unsubscribe_token_parts
-      return render_unsubscribe_not_applied(:invalid, status: :unprocessable_entity) if user_id.blank?
-      return render_expired_unsubscribe_token unless Time.zone.at(sent_at.to_i) > 15.days.ago
-
-      user = current_organization.users.find_by(id: user_id)
+      user = current_organization.users.find_by(id: user_id) if user_id.present?
       return render_unsubscribe_not_applied(:invalid, status: :unprocessable_entity) if user.nil?
+      return render_expired_unsubscribe_token if unsubscribe_token_expired?(sent_at)
+      return render 'decidim_zuerich/newsletters/unsubscribe_confirm' if request.get?
 
       unsubscribe_from_newsletters(user)
     end
@@ -38,6 +41,11 @@ module DecidimZuerich
       Decidim::NewsletterEncryptor.sent_at_decrypted(params[:u].to_s).to_s.split('-')
     rescue ActiveSupport::MessageEncryptor::InvalidMessage
       []
+    end
+
+    # Decidim's rule: unsubscribe links work for 15 days
+    def unsubscribe_token_expired?(sent_at)
+      Time.zone.at(sent_at.to_i) <= 15.days.ago
     end
 
     def render_expired_unsubscribe_token

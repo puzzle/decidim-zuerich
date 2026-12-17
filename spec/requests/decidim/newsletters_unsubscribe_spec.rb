@@ -28,31 +28,54 @@ RSpec.describe 'Newsletter unsubscribe' do
     end
   end
 
-  describe 'GET /newsletters/unsubscribe' do
+  describe 'GET /newsletters/unsubscribe (opening the link)' do
+    let(:link_token) { token }
+
+    before { get '/newsletters/unsubscribe', params: { u: link_token } }
+
+    it 'asks and changes nothing' do
+      expect(response).to have_http_status(:ok)
+      expect(user.reload.newsletter_notifications_at).to be_present
+
+      form = Nokogiri::HTML(response.body).at_css('form[action="/newsletters/unsubscribe"][method="post"]')
+      expect(form.at_css('input[name="u"]')['value']).to eq(link_token)
+      expect(form.at_css('button').text).to eq('Unsubscribe')
+    end
+  end
+
+  describe 'POST /newsletters/unsubscribe (the button)' do
     it 'removes the opt-in' do
-      get '/newsletters/unsubscribe', params: { u: token }
+      post '/newsletters/unsubscribe', params: { u: token }
 
       expect(response).to have_http_status(:ok)
       expect(user.reload.newsletter_notifications_at).to be_nil
     end
 
+    context 'when already unsubscribed' do
+      before do
+        user.update!(newsletter_notifications_at: nil)
+        post '/newsletters/unsubscribe', params: { u: token }
+      end
+
+      it { expect(response).to have_http_status(:unprocessable_entity) }
+
+      it_behaves_like 'a page saying nothing changed', :already_unsubscribed
+    end
+
+    context 'with a tampered token' do
+      before { post '/newsletters/unsubscribe', params: { u: 'not-a-token' } }
+
+      it_behaves_like 'a page saying nothing changed', :invalid
+    end
+  end
+
+  describe 'GET /newsletters/unsubscribe with a link that cannot work' do
     context 'with an expired token' do
       before { get '/newsletters/unsubscribe', params: { u: token(sent_at: 16.days.ago) } }
 
       it { expect(user.reload.newsletter_notifications_at).to be_present }
 
       it_behaves_like 'a page saying nothing changed', :expired
-    end
-
-    context 'when already unsubscribed' do
-      before do
-        user.update!(newsletter_notifications_at: nil)
-        get '/newsletters/unsubscribe', params: { u: token }
-      end
-
-      it { expect(response).to have_http_status(:unprocessable_entity) }
-
-      it_behaves_like 'a page saying nothing changed', :already_unsubscribed
     end
 
     {

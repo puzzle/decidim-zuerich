@@ -21,7 +21,7 @@ Hier sammeln wir alle Fixes zusammen mit den Gründen warum wir sie brauchen und
 | [layouts/mailer.html.erb](app/views/layouts/mailer.html.erb)                                                          | ?                     | ?                                                              | ?                                                                                                     | -                  |
 | [decidim_zuerich_customization.rb](config/initializers/decidim_zuerich_customization.rb)                              | ?                     | ?                                                              | ?                                                                                                     | -                  |
 | [close_meeting_reminder_default.rb](app/models/decidim_zuerich/close_meeting_reminder_default.rb) | Neue Admins: Erinnerung zum Schliessen von Veranstaltungen standardmässig aus | - | - | - |
-| [newsletters_controller.rb](app/controllers/decidim_zuerich/newsletters_controller.rb) | Abmeldelink: kein 500 bei fehlendem/ungültigem Token oder unbekanntem Konto, eigene Seite wenn nichts geändert wurde | - | - | - |
+| [newsletters_controller.rb](app/controllers/decidim_zuerich/newsletters_controller.rb) | Abmeldelink: kein 500 bei fehlendem/ungültigem Token oder unbekanntem Konto, eigene Seite wenn nichts geändert wurde; Link öffnen fragt nur, Abmelden per Button (POST, Route in config/routes.rb) | - | - | - |
 # Archivierte Fixes
 | Grund | Commit | Anmerkungen |
 | ----- | ------ | ----------- |

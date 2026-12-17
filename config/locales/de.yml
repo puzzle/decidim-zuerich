@@ -73,6 +73,9 @@ de:
           none: None
   decidim_zuerich:
     newsletters:
+      unsubscribe_confirm:
+        confirm: Abmelden
+        question: Möchten Sie sich von den Newslettern von %{organization_name} abmelden?
       unsubscribe_not_applied:
         already_unsubscribed: Sie sind bereits vom Newsletter abgemeldet.
         expired: Dieser Abmeldelink ist abgelaufen.

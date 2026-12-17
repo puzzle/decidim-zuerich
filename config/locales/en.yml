@@ -153,6 +153,9 @@ en:
           none: None
   decidim_zuerich:
     newsletters:
+      unsubscribe_confirm:
+        confirm: Unsubscribe
+        question: Do you want to unsubscribe from the newsletters of %{organization_name}?
       unsubscribe_not_applied:
         already_unsubscribed: You have already unsubscribed from the newsletter.
         expired: This unsubscribe link has expired.
