@@ -33,7 +33,7 @@ module DecidimZuerich
       end
 
       # Targeted processes whose followers skip the opt-in check.
-      # Stored on the newsletter at send time (see DecidimZuerich::Admin::NewsletterJob).
+      # Stored on the newsletter when it is delivered (see DecidimZuerich::Admin::DeliverNewsletter).
       def opt_in_exempt_processes
         return [] if @form.send_to_all_users || @form.send_to_verified_users || !@form.send_to_followers
 
