@@ -35,7 +35,7 @@ RSpec.describe 'Newsletters' do
   end
 
   def unsubscribe_with(token)
-    get '/newsletters/unsubscribe', params: { u: token }
+    post '/newsletters/unsubscribe', params: { u: token }
   end
 
   describe 'GET /newsletters/:id' do
@@ -65,7 +65,29 @@ RSpec.describe 'Newsletters' do
     end
   end
 
-  describe 'GET /newsletters/unsubscribe with a token carrying the newsletter id' do
+  describe 'GET /newsletters/unsubscribe with a token carrying the newsletter id (opening the link)' do
+    it 'names the processes the button unfollows and changes nothing' do
+      flagged.update!(title: { 'en' => 'Fahrgaststimme' })
+      follow(flagged, unrelated)
+      get '/newsletters/unsubscribe', params: { u: token }
+
+      question = I18n.t('decidim_zuerich.newsletters.unsubscribe_confirm.unfollow_question', locale: :en)
+      expect(response.body).to include(question)
+      expect(response.body).to include('Fahrgaststimme')
+      expect(response.body).to include('Stop following')
+      expect(followed_processes).to contain_exactly(flagged, unrelated)
+    end
+
+    it 'says so when there is nothing left to unfollow' do
+      get '/newsletters/unsubscribe', params: { u: token }
+
+      already_unfollowed = I18n.t('decidim_zuerich.newsletters.unsubscribe_follows.already_unfollowed', locale: :en)
+      expect(response.body).to include(already_unfollowed)
+      expect(response.body).not_to include('Stop following')
+    end
+  end
+
+  describe 'POST /newsletters/unsubscribe with a token carrying the newsletter id' do
     context 'when following targeted processes with the setting' do
       before { follow(flagged, other_flagged, unrelated) }
 
@@ -148,7 +170,7 @@ RSpec.describe 'Newsletters' do
     end
   end
 
-  describe 'GET /newsletters/unsubscribe with a token without newsletter id' do
+  describe 'POST /newsletters/unsubscribe with a token without newsletter id' do
     # Recipients who did not follow a targeted process with the setting, general newsletters,
     # and links sent before #634.
     before { follow(flagged, unrelated) }
