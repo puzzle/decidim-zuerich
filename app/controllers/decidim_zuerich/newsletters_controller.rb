@@ -45,7 +45,7 @@ module DecidimZuerich
       user = current_organization.users.find_by(id: user_id) if user_id.present?
       return render_unsubscribe_not_applied(:invalid, status: :unprocessable_entity) if user.nil?
       return render_expired_unsubscribe_token if unsubscribe_token_expired?(sent_at)
-      return render 'decidim_zuerich/newsletters/unsubscribe_confirm' if request.get?
+      return render_unsubscribe_confirmation(user, newsletter_id) if request.get?
 
       # The newsletter id is only in the token if the user followed a targeted process with the
       # setting when it was sent. Such links never touch the opt-in, also when clicked again.
@@ -77,8 +77,23 @@ module DecidimZuerich
       render 'decidim_zuerich/newsletters/unsubscribe_not_applied', status:
     end
 
+    # A token with newsletter id unfollows the targeted processes with the setting; the page names them.
+    def render_unsubscribe_confirmation(user, newsletter_id)
+      return render 'decidim_zuerich/newsletters/unsubscribe_confirm' if newsletter_id.blank?
+
+      @processes_to_unfollow = opt_in_exempt_follows(user, newsletter_id).map(&:followable)
+      return render 'decidim_zuerich/newsletters/unsubscribe_confirm' if @processes_to_unfollow.any?
+
+      @unfollowed_processes = [] # nothing left to unfollow: the page says so
+      render 'decidim_zuerich/newsletters/unsubscribe_follows'
+    end
+
+    def opt_in_exempt_follows(user, newsletter_id)
+      Array(collection.find_by(id: newsletter_id)&.opt_in_exempt_follows(user))
+    end
+
     def unfollow_opt_in_exempt_processes(user, newsletter_id)
-      follows = Array(collection.find_by(id: newsletter_id)&.opt_in_exempt_follows(user))
+      follows = opt_in_exempt_follows(user, newsletter_id)
       @unfollowed_processes = follows.map(&:followable)
       Decidim::Follow.transaction { follows.each(&:destroy!) }
 
