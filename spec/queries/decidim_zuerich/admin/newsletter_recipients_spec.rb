@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'rails_helper'
+require 'decidim/proposals/test/factories'
 
 # #634: followers of processes with follow_counts_as_newsletter_opt_in skip the newsletter opt-in.
 RSpec.describe Decidim::Admin::NewsletterRecipients do
@@ -78,11 +79,68 @@ RSpec.describe Decidim::Admin::NewsletterRecipients do
     end
   end
 
-  context 'when sending to participants of a process with the setting' do
-    let(:send_to) { { send_to_participants: true } }
-    let!(:follower) { following(flagged) }
+  context 'with an assembly targeted next to a process with the setting' do
+    let(:assembly) { create(:assembly, organization:) }
+    let(:form) do
+      Decidim::Admin::SelectiveNewsletterForm.from_params(
+        send_to_followers: true,
+        participatory_space_types: [{ manifest_name: 'participatory_processes', ids: [flagged.id.to_s] },
+                                    { manifest_name: 'assemblies', ids: [assembly.id.to_s] }]
+      ).with_context(current_organization: organization, current_user: create(:user, :confirmed, organization:))
+    end
+    let!(:process_follower) { following(flagged) }
+    let!(:assembly_follower) { following(assembly) }
+    let!(:opted_in_assembly_follower) { following(assembly, opt_in: true) }
 
-    it { is_expected.not_to include(follower) }
+    it 'skips the opt-in only for the followers of the process' do
+      expect(recipients).to contain_exactly(process_follower, opted_in_assembly_follower)
+    end
+  end
+
+  context 'with a user following only a proposal of a process with the setting' do
+    let(:proposal) { create(:proposal, component: create(:proposal_component, participatory_space: flagged)) }
+    let!(:proposal_follower) { user.tap { create(:follow, followable: proposal, user: _1) } }
+
+    it { is_expected.not_to include(proposal_follower) }
+  end
+
+  context 'when sending to private members of a process with the setting' do
+    let(:send_to) { { send_to_private_members: true } }
+    let!(:member) { private_member(flagged) }
+    let!(:opted_in_member) { private_member(flagged, opt_in: true) }
+
+    before { flagged.update!(private_space: true) }
+
+    def private_member(space, **)
+      user(**).tap { create(:participatory_space_private_user, user: _1, privatable_to: space) }
+    end
+
+    it 'requires the opt-in' do
+      expect(recipients).to contain_exactly(opted_in_member)
+    end
+
+    context 'when also sending to followers' do
+      let(:send_to) { { send_to_private_members: true, send_to_followers: true } }
+      let!(:follower) { following(flagged) }
+
+      it 'skips the opt-in for the followers only' do
+        expect(recipients).to contain_exactly(follower, opted_in_member)
+      end
+    end
+  end
+
+  context 'when sending to verified users' do
+    let(:send_to) { { send_to_verified_users: true, verification_types: ['dummy_authorization_handler'] } }
+    let!(:follower) { verified(following(flagged)) }
+    let!(:opted_in) { verified(user(opt_in: true)) }
+
+    def verified(user)
+      user.tap { create(:authorization, :granted, user: _1, name: 'dummy_authorization_handler') }
+    end
+
+    it 'requires the opt-in' do
+      expect(recipients).to contain_exactly(opted_in)
+    end
   end
 
   context 'when sending to all users' do

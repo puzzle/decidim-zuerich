@@ -120,17 +120,19 @@ RSpec.describe 'Newsletters' do
     end
 
     context 'with a newsletter of another organization' do
+      let(:foreign_process) { create(:participatory_process, follow_counts_as_newsletter_opt_in: true) }
       let(:newsletter) do
-        create(:newsletter, :sent, extended_data: { 'follow_counts_as_newsletter_opt_in_process_ids' => [flagged.id] })
+        extended_data = { 'follow_counts_as_newsletter_opt_in_process_ids' => [foreign_process.id] }
+        create(:newsletter, :sent, organization: foreign_process.organization, extended_data:)
       end
 
-      before { follow(flagged) }
+      before { follow(foreign_process) }
 
       it 'changes nothing' do
         unsubscribe_with(token)
 
         expect(user.reload.newsletter_notifications_at).to be_present
-        expect(followed_processes).to contain_exactly(flagged)
+        expect(followed_processes).to contain_exactly(foreign_process)
       end
     end
 
