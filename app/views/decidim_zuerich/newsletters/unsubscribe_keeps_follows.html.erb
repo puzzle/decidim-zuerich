@@ -1,0 +1,16 @@
+<main class="layout-1col cols-6" role="main">
+  <div class="text-center py-12">
+    <h1 class="h1 decorator inline-block text-left"><%= t("decidim.newsletters.unsubscribe.unsubscribe") %></h1>
+  </div>
+  <div class="page__container">
+    <div class="editor-content">
+      <div class="rich-text-display">
+        <%= t("decidim_zuerich.newsletters.unsubscribe_keeps_follows.still_followed") %>
+        <%= render "decidim_zuerich/newsletters/processes", processes: @still_followed_processes %>
+      </div>
+      <div class="rich-text-display">
+        <%= t("decidim_zuerich.newsletters.unsubscribe_keeps_follows.unfollow_hint") %>
+      </div>
+    </div>
+  </div>
+</main>

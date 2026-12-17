@@ -164,7 +164,10 @@ en:
       unsubscribe_follows:
         already_unfollowed: You already no longer follow the processes of this newsletter and will not receive their newsletters.
         opt_in_unchanged: Your other newsletter settings remain unchanged. To receive these newsletters again, follow the process again.
-        unfollowed: 'You no longer follow these processes and will not receive their newsletters: %{processes}.'
+        unfollowed: 'You no longer follow these processes and will not receive their newsletters:'
+      unsubscribe_keeps_follows:
+        still_followed: 'You will no longer receive general newsletters. You will still receive the newsletters of these processes you follow:'
+        unfollow_hint: To stop receiving them as well, stop following these processes.
       unsubscribe_not_applied:
         already_unsubscribed: You have already unsubscribed from the newsletter.
         expired: This unsubscribe link has expired.
