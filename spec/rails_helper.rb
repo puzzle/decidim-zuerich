@@ -7,19 +7,20 @@
 ENV['RAILS_ENV'] = 'test'
 ENV['DECIDIM_AVAILABLE_LOCALES'] ||= 'en,de,fr,it'
 ENV['DECIDIM_DEFAULT_LOCALE'] ||= 'de'
-ENV['DEFACE_ENABLED'] ||= 'true'
 
 require_relative '../config/environment'
 abort('The Rails environment is running in production mode!') if Rails.env.production?
 
 require 'rspec/rails'
-require 'decidim/dev'
-
-decidim_rspec_support = File.join(Gem.loaded_specs['decidim-dev'].full_gem_path, 'lib/decidim/dev/test/rspec_support')
-%w[factory_bot warden translation_helpers].each { |file| require "#{decidim_rspec_support}/#{file}" }
+%w[factory_bot warden translation_helpers].each { |file| require "decidim/dev/test/rspec_support/#{file}" }
 require 'decidim/core/test/factories'
 
-ActiveRecord::Migration.maintain_test_schema!
+# CI migrates the test database itself. Rails' own reset would drop the database it is connected to there.
+unless ENV['CI']
+  ActiveRecord::Migration.maintain_test_schema!
+  # Booting already read the columns of some models; after a reload (another branch's schema) they are stale.
+  ActiveRecord::Base.descendants.each(&:reset_column_information)
+end
 
 RSpec.configure do |config|
   config.use_transactional_fixtures = true
@@ -29,7 +30,10 @@ RSpec.configure do |config|
 
   # Render real layouts without compiling Shakapacker assets (CI has no node setup).
   config.before do
-    allow(Shakapacker.manifest).to receive(:lookup!) { |name| "/packs-test/#{name}" }
-    allow(Shakapacker.manifest).to receive(:lookup_pack_with_chunks!) { |name, type:| ["/packs-test/#{name}.#{type}"] }
+    # The bang variants call these, so both are covered.
+    allow(Shakapacker.manifest).to receive(:lookup) { |name, _pack_type = {}| "/packs-test/#{name}" }
+    allow(Shakapacker.manifest).to receive(:lookup_pack_with_chunks) do |name, pack_type = {}|
+      ["/packs-test/#{name}.#{pack_type[:type]}"]
+    end
   end
 end
