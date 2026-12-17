@@ -1,0 +1,16 @@
+<%= render layout: "decidim_zuerich/newsletters/page" do %>
+  <div class="editor-content">
+    <div class="rich-text-display">
+      <% if @unfollowed_processes.any? %>
+        <%= t("decidim_zuerich.newsletters.unsubscribe_follows.unfollowed") %>
+        <%= render "decidim_zuerich/newsletters/processes", processes: @unfollowed_processes %>
+      <% else %>
+        <%= t("decidim_zuerich.newsletters.unsubscribe_follows.already_unfollowed") %>
+      <% end %>
+    </div>
+    <br>
+    <div class="rich-text-display">
+      <%= t("decidim_zuerich.newsletters.unsubscribe_follows.opt_in_unchanged") %>
+    </div>
+  </div>
+<% end %>
