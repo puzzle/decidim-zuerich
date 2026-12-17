@@ -21,11 +21,6 @@
 #
 #   #634: Put the newsletter id into the unsubscribe token of the web view.
 #
-#   Original Code:
-#   ```ruby
-#   @encrypted_token = Decidim::NewsletterEncryptor.sent_at_encrypted(@user.id, newsletter.sent_at) if @user.present?
-#   ```
-#
 #   #634: Unsubscribing from a newsletter that was sent to followers of processes with
 #   `follow_counts_as_newsletter_opt_in` removes the user's follows on those processes
 #   and keeps the platform-wide opt-in. Tokens without newsletter id (recipients who did
@@ -39,14 +34,10 @@ module DecidimZuerich
   # nodoc
   module NewslettersController
     def show
-      @user = current_user
-      @organization = current_organization
+      super
+      return unless @user && newsletter.opt_in_exempt_follows(@user).exists?
 
-      raise ActionController::RoutingError, 'Not Found' unless newsletter.sent?
-      return if @user.blank?
-
-      newsletter_id = newsletter.id if newsletter.opt_in_exempt_follows(@user).exists?
-      @encrypted_token = Decidim::NewsletterEncryptor.sent_at_encrypted(@user.id, newsletter.sent_at, newsletter_id)
+      @encrypted_token = Decidim::NewsletterEncryptor.sent_at_encrypted(@user.id, newsletter.sent_at, newsletter.id)
     end
 
     def unsubscribe
