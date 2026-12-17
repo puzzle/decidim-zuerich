@@ -13,7 +13,11 @@ Rails.application.config.to_prepare do
   INCLUDES = [
     # [Decidim::Debates::CreateDebateEvent,      DecidimZuerich::Debates::CreateDebateEvent],
     [Decidim::FormBuilder,                       DecidimZuerich::FormBuilder],
-    [Decidim::Admin::AttachmentForm,             DecidimZuerich::Admin::AttachmentForm]
+    [Decidim::Admin::AttachmentForm,             DecidimZuerich::Admin::AttachmentForm],
+    [Decidim::User,                              DecidimZuerich::CloseMeetingReminderDefault],
+    [Decidim::ParticipatoryProcessUserRole,      DecidimZuerich::CloseMeetingReminderDefault],
+    [Decidim::AssemblyUserRole,                  DecidimZuerich::CloseMeetingReminderDefault],
+    [Decidim::ConferenceUserRole,                DecidimZuerich::CloseMeetingReminderDefault]
   ].freeze
 
   PREPENDS = [
@@ -100,39 +104,6 @@ Rails.application.config.to_prepare do
     id = data[:extra][:session_token]
 
     DecidimZuerich::Surveys::SurveyAnsweredMailer.answered(email, component, id).deliver_now if email.present?
-  end
-
-  # Decidim Zuerich Override
-  #
-  # Created at: 2026-02-16
-  # Author: Thomas Burkhalter
-  #
-  # Original: Not applicable
-  #
-  # Why?:
-  #   On User creation, set a default close_meeting_reminder setting,
-  #   that does not spam everyone
-  ActiveSupport::Notifications.subscribe(/sql.active_record/) do |event|
-    user =
-      case event.payload[:name]
-      when 'Decidim::User Create'
-        event.payload[:binds]
-             .select { %w[email decidim_organization_id].include?(_1.name) }
-             .to_h { [_1.name, _1.value] }
-             .merge({ admin: true })
-             .then { Decidim::User.find_by(_1) }
-      when /Decidim::.*UserRole Create/
-        data = event.payload[:binds].to_h { [_1.name.to_sym, _1.value] }
-
-        Decidim::User.find(data[:decidim_user_id]) if data[:role] == 'admin'
-      end
-
-    next unless user
-
-    Rails.logger.info "#{event.payload[:name]} Received! Updating default close_meeting_reminder"
-
-    user.notification_settings['close_meeting_reminder'] ||= '0'
-    user.save! if user.changed?
   end
 end
 

@@ -20,6 +20,7 @@ Hier sammeln wir alle Fixes zusammen mit den Gründen warum wir sie brauchen und
 | [scope_types/index.html.erb](app/views/decidim/admin/scope_types/index.html.erb)                                      | Fix für Server Fehler | Update zu 0.24.3                                               | [b8221c](https://github.com/puzzle/decidim-zuerich/commits/b8221cd84035e84600dab5dae5434e75062643fc)? | Polymorphic Routes |
 | [layouts/mailer.html.erb](app/views/layouts/mailer.html.erb)                                                          | ?                     | ?                                                              | ?                                                                                                     | -                  |
 | [decidim_zuerich_customization.rb](config/initializers/decidim_zuerich_customization.rb)                              | ?                     | ?                                                              | ?                                                                                                     | -                  |
+| [close_meeting_reminder_default.rb](app/models/decidim_zuerich/close_meeting_reminder_default.rb) | Neue Admins: Erinnerung zum Schliessen von Veranstaltungen standardmässig aus | - | - | - |
 | [newsletters_controller.rb](app/controllers/decidim_zuerich/newsletters_controller.rb) | Abmeldelink: kein 500 bei fehlendem/ungültigem Token oder unbekanntem Konto, eigene Seite wenn nichts geändert wurde | - | - | - |
 # Archivierte Fixes
 | Grund | Commit | Anmerkungen |
