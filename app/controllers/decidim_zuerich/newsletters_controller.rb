@@ -30,7 +30,8 @@
 #   `follow_counts_as_newsletter_opt_in` removes the user's follows on those processes
 #   and keeps the platform-wide opt-in. Tokens without newsletter id (recipients who did
 #   not follow such a process at send time, and tokens from before #634) get Decidim's
-#   default: the opt-in is removed.
+#   default: the opt-in is removed. If they still follow processes with the setting, the page
+#   lists them: their newsletters keep coming until the user stops following them.
 #
 ###
 
@@ -99,6 +100,7 @@ module DecidimZuerich
       Decidim::UnsubscribeSettings.call(user) do
         on(:ok) do
           flash.now[:notice] = t('newsletters.unsubscribe.success', scope: 'decidim')
+          render_kept_follows(user)
         end
 
         on(:invalid) do
@@ -106,6 +108,16 @@ module DecidimZuerich
           render_unsubscribe_not_applied(:already_unsubscribed, status: :unprocessable_entity)
         end
       end
+    end
+
+    # Newsletters of followed processes with the setting keep reaching the user without the opt-in.
+    def render_kept_follows(user)
+      followed_ids = Decidim::Follow.where(user:, decidim_followable_type: 'Decidim::ParticipatoryProcess')
+                                    .select(:decidim_followable_id)
+      @still_followed_processes = Decidim::ParticipatoryProcess
+                                  .where(organization: current_organization, follow_counts_as_newsletter_opt_in: true)
+                                  .where(id: followed_ids).to_a
+      render 'decidim_zuerich/newsletters/unsubscribe_keeps_follows' if @still_followed_processes.any?
     end
   end
 end
