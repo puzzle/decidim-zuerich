@@ -24,10 +24,7 @@ table.button table td {
               <tr>
                 <th>
                   <center>
-                    <%=
-                      self.class.view_paths = [Rails.root.join('app/views'), *self.class.view_paths]
-                      render partial: "layouts/decidim/mailer_logo.html", locals: { organization: organization }
-                    %>
+                    <%= render partial: "layouts/decidim/mailer_logo.html", locals: { organization: organization } %>
                   </center>
                 </th>
               </tr>
