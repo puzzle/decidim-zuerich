@@ -12,8 +12,8 @@
 #
 # Why?:
 #   #634: Store the targeted processes whose followers got the newsletter without the
-#   platform-wide opt-in, as they were at send time. The unsubscribe link of this
-#   newsletter removes the follows on exactly these processes.
+#   platform-wide opt-in, as they were when the admin delivered it. The unsubscribe link
+#   of this newsletter removes the follows on exactly these processes.
 #
 ###
 
@@ -23,12 +23,10 @@ module DecidimZuerich
     module NewsletterJob
       private
 
+      # Taken with the recipients when the admin delivered (see DecidimZuerich::Admin::DeliverNewsletter).
       def extended_data
-        form = Decidim::Admin::SelectiveNewsletterForm.from_params(@form)
-                                                      .with_context(current_organization: @newsletter.organization)
-        processes = Decidim::Admin::NewsletterRecipients.new(form).opt_in_exempt_processes
-
-        super.merge(follow_counts_as_newsletter_opt_in_process_ids: processes.map(&:id))
+        process_ids = Array(@form['follow_counts_as_newsletter_opt_in_process_ids'])
+        super.merge(follow_counts_as_newsletter_opt_in_process_ids: process_ids)
       end
     end
   end
