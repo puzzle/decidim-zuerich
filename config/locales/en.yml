@@ -152,6 +152,12 @@ en:
         tenant_type:
           none: None
   decidim_zuerich:
+    newsletters:
+      unsubscribe_not_applied:
+        already_unsubscribed: You have already unsubscribed from the newsletter.
+        expired: This unsubscribe link has expired.
+        invalid: This unsubscribe link is invalid.
+        settings_unchanged_html: Your settings were not changed. You can unsubscribe from newsletters at any time in your <a href="%{link}">notification settings</a>.
     reply_to:
       default: ''
       meinquartier: kontakt@meinquartier.zuerich

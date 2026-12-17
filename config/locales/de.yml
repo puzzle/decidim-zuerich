@@ -72,6 +72,12 @@ de:
         tenant_type:
           none: None
   decidim_zuerich:
+    newsletters:
+      unsubscribe_not_applied:
+        already_unsubscribed: Sie sind bereits vom Newsletter abgemeldet.
+        expired: Dieser Abmeldelink ist abgelaufen.
+        invalid: Dieser Abmeldelink ist ungültig.
+        settings_unchanged_html: Ihre Einstellungen wurden nicht geändert. Sie können Newsletter jederzeit in den <a href="%{link}">Benachrichtigungseinstellungen</a> abbestellen.
     reply_to:
       default: ''
       meinquartier: kontakt@meinquartier.zuerich

@@ -1,0 +1,67 @@
+# frozen_string_literal: true
+
+### Decidim Zuerich Override
+#
+# Created at: 2026-12-17
+# Author: Thomas Burkhalter
+#
+# Original:
+#   Module: decidim-core
+#   Class: app/controllers/decidim/newsletters_controller.rb
+#
+# Why?:
+#   Decidim raises (500) on a missing or tampered unsubscribe link and on a link of a user
+#   that no longer exists. Expired links and users who already unsubscribed get Decidim's
+#   "we updated your subscription preferences" page right below its own error alert.
+#   These cases get their own page saying that nothing was changed.
+#
+###
+
+module DecidimZuerich
+  # nodoc
+  module NewslettersController
+    def unsubscribe
+      user_id, sent_at = unsubscribe_token_parts
+      return render_unsubscribe_not_applied(:invalid, status: :unprocessable_entity) if user_id.blank?
+      return render_expired_unsubscribe_token unless Time.zone.at(sent_at.to_i) > 15.days.ago
+
+      user = current_organization.users.find_by(id: user_id)
+      return render_unsubscribe_not_applied(:invalid, status: :unprocessable_entity) if user.nil?
+
+      unsubscribe_from_newsletters(user)
+    end
+
+    private
+
+    # "<user_id>-<sent_at>"; empty for a missing, tampered or foreign link
+    def unsubscribe_token_parts
+      Decidim::NewsletterEncryptor.sent_at_decrypted(params[:u].to_s).to_s.split('-')
+    rescue ActiveSupport::MessageEncryptor::InvalidMessage
+      []
+    end
+
+    def render_expired_unsubscribe_token
+      flash.now[:alert] = t('newsletters.unsubscribe.token_error', scope: 'decidim')
+      render_unsubscribe_not_applied(:expired)
+    end
+
+    def render_unsubscribe_not_applied(reason, status: :ok)
+      @reason = reason
+      render 'decidim_zuerich/newsletters/unsubscribe_not_applied', status:
+    end
+
+    # Decidim's default behaviour: remove the platform-wide opt-in.
+    def unsubscribe_from_newsletters(user)
+      Decidim::UnsubscribeSettings.call(user) do
+        on(:ok) do
+          flash.now[:notice] = t('newsletters.unsubscribe.success', scope: 'decidim')
+        end
+
+        on(:invalid) do
+          flash.now[:alert] = t('newsletters.unsubscribe.error', scope: 'decidim')
+          render_unsubscribe_not_applied(:already_unsubscribed, status: :unprocessable_entity)
+        end
+      end
+    end
+  end
+end
