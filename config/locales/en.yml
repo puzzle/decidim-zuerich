@@ -161,6 +161,8 @@ en:
       unsubscribe_confirm:
         confirm: Unsubscribe
         question: Do you want to unsubscribe from the newsletters of %{organization_name}?
+        unfollow: Stop following
+        unfollow_question: Do you want to stop following these processes and stop receiving their newsletters?
       unsubscribe_follows:
         already_unfollowed: You already no longer follow the processes of this newsletter and will not receive their newsletters.
         opt_in_unchanged: Your other newsletter settings remain unchanged. To receive these newsletters again, follow the process again.
