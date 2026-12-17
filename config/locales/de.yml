@@ -90,7 +90,7 @@ de:
         already_unsubscribed: Sie sind bereits vom Newsletter abgemeldet.
         expired: Dieser Abmeldelink ist abgelaufen.
         invalid: Dieser Abmeldelink ist ungültig.
-        settings_unchanged_html: Ihre Einstellungen wurden nicht geändert. Sie können Newsletter jederzeit in den <a href="%{link}">Benachrichtigungseinstellungen</a> abbestellen.
+        settings_unchanged_html: Ihre Einstellungen wurden nicht geändert. Sie können Newsletter jederzeit in den <a href="%{link}">Benachrichtigungseinstellungen</a> abbestellen oder einem Prozess nicht mehr folgen.
     participatory_processes:
       admin:
         form:
