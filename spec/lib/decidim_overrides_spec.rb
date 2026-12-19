@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require 'rails_helper'
 require 'digest'
 require 'prism'
 
 # Our app code that replaces or patches Decidim code, with MD5s of the Decidim code it depends on.
 # A failure means that Decidim code changed, usually with a Decidim update: re-test our file, then
-# update the MD5 (the failure shows the new value). Deface overrides: see deface_overrides_test.rb.
+# update the MD5 (the failure shows the new value). Deface overrides: see deface_overrides_spec.rb.
 #
 # Every app file replacing a Decidim file (same path), every app/overrides/**/*_override.rb and every
 # module in PREPENDS/INCLUDES (config/initializers/decidim_zuerich_customization.rb) needs an entry
@@ -330,7 +330,8 @@ DECIDIM_OVERRIDE_CHECKS = {
   }
 }.freeze
 
-class DecidimOverridesTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength
+# Namespace for the checks' constants and helpers, so they don't land on Object.
+module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
   ENTRY_KEYS = %i[description tickets targets].freeze
   TARGET_KINDS = %i[files classes methods].freeze
 
@@ -358,28 +359,37 @@ class DecidimOverridesTest < ActiveSupport::TestCase # rubocop:disable Metrics/C
     [Pathname(Module.const_source_location(mixin.name).first).relative_path_from(Rails.root).to_s, pairs.map(&:first)]
   end
 
-  (DECIDIM_OVERRIDE_CHECKS.keys | REPLACED | RUBY_OVERRIDES | MIXINS.keys).sort.each do |file|
-    test file do
-      checks = DECIDIM_OVERRIDE_CHECKS.fetch(file) { flunk "#{file} has no entry in DECIDIM_OVERRIDE_CHECKS" }
-      assert_valid_entry(file, checks)
-      targets = checks[:targets]
-      assert_empty uncovered(file, targets),
-                   "Touches Decidim code its DECIDIM_OVERRIDE_CHECKS entry doesn't list:#{context(file, checks)}"
+  RSpec.describe 'Decidim overrides' do
+    include DecidimOverrideChecks
 
-      actual = targets.to_h { |kind, md5s| [kind, md5s.to_h { |name, _| [name, md5_of(kind, name)] }] }
-      assert_empty actual.values.flat_map { |md5s| md5s.select { |_, md5| md5.nil? }.keys },
-                   "No longer in Decidim, re-check:#{context(file, checks)}"
-      assert_equal targets, actual, "Decidim code changed, re-test and update the MD5s:#{context(file, checks)}"
+    (DECIDIM_OVERRIDE_CHECKS.keys | REPLACED | RUBY_OVERRIDES | MIXINS.keys).sort.each do |file|
+      it file do
+        checks = DECIDIM_OVERRIDE_CHECKS.fetch(file) { fail_with "#{file} has no entry in DECIDIM_OVERRIDE_CHECKS" }
+        expect_valid_entry(file, checks)
+        targets = checks[:targets]
+        expect(uncovered(file, targets)).to be_empty,
+                                            "Touches Decidim code its DECIDIM_OVERRIDE_CHECKS entry doesn't list:" \
+                                            "#{context(file, checks)}"
+
+        actual = targets.to_h { |kind, md5s| [kind, md5s.to_h { |name, _| [name, md5_of(kind, name)] }] }
+        expect(actual.values.flat_map { |md5s| md5s.select { |_, md5| md5.nil? }.keys })
+          .to be_empty, "No longer in Decidim, re-check:#{context(file, checks)}"
+        expect(actual).to eq(targets), "Decidim code changed, re-test and update the MD5s:#{context(file, checks)}"
+      end
     end
   end
 
   private
 
-  def assert_valid_entry(file, checks)
-    assert checks[:description].present?, "#{file} has no description in DECIDIM_OVERRIDE_CHECKS"
-    assert checks[:targets].present?, "#{file} has no targets in DECIDIM_OVERRIDE_CHECKS"
-    assert_empty checks.keys - ENTRY_KEYS, "#{file}: unknown keys in its DECIDIM_OVERRIDE_CHECKS entry"
-    assert_empty checks[:targets].keys - TARGET_KINDS, "#{file}: unknown keys in its DECIDIM_OVERRIDE_CHECKS targets"
+  def fail_with(message)
+    RSpec::Expectations.fail_with(message)
+  end
+
+  def expect_valid_entry(file, checks)
+    message = "#{file} needs a description and targets in DECIDIM_OVERRIDE_CHECKS"
+    expect(checks.values_at(:description, :targets)).to all(be_present), message
+    unknown = (checks.keys - ENTRY_KEYS) + (checks[:targets].keys - TARGET_KINDS)
+    expect(unknown).to be_empty, "#{file}: unknown keys in its DECIDIM_OVERRIDE_CHECKS entry"
   end
 
   def context(file, checks)
@@ -464,7 +474,7 @@ class DecidimOverridesTest < ActiveSupport::TestCase # rubocop:disable Metrics/C
   def decidim_file(key)
     dirs = gem_name(key) ? [DECIDIM_GEM_DIRS[gem_name(key)]] : DECIDIM_GEM_DIRS.values
     found = dirs.map { |dir| File.join(dir, without_gem(key)) }.select { |path| File.file?(path) }
-    flunk "#{key} exists in several Decidim gems, prefix it with the gem name" if found.size > 1
+    fail_with "#{key} exists in several Decidim gems, prefix it with the gem name" if found.size > 1
     found.first
   end
 
