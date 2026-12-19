@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require 'rails_helper'
 
 # Runs Deface's own checks on every Deface override: the template exists, the selector still matches,
 # and the matched source still equals the override's `original` (Deface itself only logs that).
 # Our overrides must pass and must declare `original`. Overrides from other modules only produce
 # warnings (GitHub annotations in CI), so we can report them to the module maintainers.
-class DefaceOverridesTest < ActiveSupport::TestCase
+# The module keeps the checks' constants and helpers off Object.
+module DefaceOverrideChecks
   include Deface::TemplateHelper
 
   # Deface discards the result of validate_original; keep it per override.
@@ -31,38 +32,41 @@ class DefaceOverridesTest < ActiveSupport::TestCase
   # 'layouts/decidim/_head: geo_set_meta_scale' => 'https://github.com/<org>/<module>/issues/<n>'
   IGNORED_MODULE_OVERRIDES = {}.freeze
 
-  OURS.each do |override|
-    test "#{override.args[:virtual_path]}: #{override.name}" do
-      problems = problems_by_override(override.args[:virtual_path]).fetch(override)
-      problems << 'no `original` declared' if problems.empty? && override.original_valid.nil?
+  RSpec.describe 'Deface overrides' do
+    include DefaceOverrideChecks
 
-      assert_empty problems, "Deface override '#{override.name}' needs review"
-    end
-  end
+    OURS.each do |override|
+      it "#{override.args[:virtual_path]}: #{override.name}" do
+        problems = problems_by_override(override.args[:virtual_path]).fetch(override)
+        problems << 'no `original` declared' if problems.empty? && override.original_valid.nil?
 
-  test 'overrides from other modules (warnings only)' do
-    with_problems = []
-    OTHERS.map { |override| override.args[:virtual_path] }.uniq.each do |virtual_path|
-      problems_by_override(virtual_path).each do |override, problems|
-        next if problems.empty? || OURS.include?(override)
-
-        key = "#{virtual_path}: #{override.name}"
-        with_problems << key
-        next if IGNORED_MODULE_OVERRIDES.key?(key)
-
-        annotate("Deface override from #{override.railtie_class}", "#{key}: #{problems.join('; ')}")
+        expect(problems).to be_empty, "Deface override '#{override.name}' needs review"
       end
     end
-    (IGNORED_MODULE_OVERRIDES.keys - with_problems).each do |key|
-      annotate('Stale IGNORED_MODULE_OVERRIDES entry', "#{key} has no problems anymore, remove it")
+
+    it 'reports problems of overrides from other modules as warnings only' do
+      with_problems = []
+      OTHERS.map { |override| override.args[:virtual_path] }.uniq.each do |virtual_path|
+        problems_by_override(virtual_path).each do |override, problems|
+          next if problems.empty? || OURS.include?(override)
+
+          key = "#{virtual_path}: #{override.name}"
+          with_problems << key
+          next if IGNORED_MODULE_OVERRIDES.key?(key)
+
+          annotate("Deface override from #{override.railtie_class}", "#{key}: #{problems.join('; ')}")
+        end
+      end
+      (IGNORED_MODULE_OVERRIDES.keys - with_problems).each do |key|
+        annotate('Stale IGNORED_MODULE_OVERRIDES entry', "#{key} has no problems anymore, remove it")
+      end
     end
-    pass
   end
 
   private
 
   # GitHub Actions turns this into a warning annotation on the run. It must start a line,
-  # and Minitest's progress dots don't end theirs.
+  # and RSpec's progress dots don't end theirs.
   def annotate(title, message)
     $stdout.puts "\n::warning title=#{title}::#{message}"
   end
