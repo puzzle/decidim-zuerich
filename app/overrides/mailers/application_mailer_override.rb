@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 Decidim::ApplicationMailer.class_eval do
-  def set_from
+  def set_from # rubocop:disable Metrics/AbcSize
     return if organization.nil?
 
     opts = { scope: 'decidim_zuerich.reply_to', default: '' }
