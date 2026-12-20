@@ -40,7 +40,7 @@ module DefaceOverrideChecks
         problems = problems_by_override(override.args[:virtual_path]).fetch(override)
         problems << 'no `original` declared' if problems.empty? && override.original_valid.nil?
 
-        expect(problems).to be_empty, "Deface override '#{override.name}' needs review"
+        expect(problems).to be_empty, "Deface override '#{override.name}' needs review: #{problems.join('; ')}"
       end
     end
 
