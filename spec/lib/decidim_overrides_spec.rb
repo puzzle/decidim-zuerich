@@ -274,6 +274,54 @@ DECIDIM_OVERRIDE_CHECKS = {
       methods: { 'Decidim::ApplicationMailer#set_from' => 'adbeafe13e864733c3252b1616a6a161' }
     }
   },
+  'app/overrides/commands/decidim/participatory_processes/admin/create_participatory_process_override.rb' => {
+    description: 'Saves follow_counts_as_newsletter_opt_in when creating a process',
+    tickets: ['https://github.com/puzzle/decidim-zuerich/issues/634'],
+    targets: {
+      classes: {
+        'Decidim::ParticipatoryProcesses::Admin::CreateParticipatoryProcess' => '1effa7fcfc85d27cf938121685d49728'
+      },
+      methods: { 'Decidim::Commands::ResourceHandler#form_attribute_values' => '0acaf0ef36c180cb67d77d0e44c88196' }
+    }
+  },
+  'app/overrides/commands/decidim/participatory_processes/admin/update_participatory_process_override.rb' => {
+    description: 'Saves follow_counts_as_newsletter_opt_in when updating a process',
+    tickets: ['https://github.com/puzzle/decidim-zuerich/issues/634'],
+    targets: {
+      classes: {
+        'Decidim::ParticipatoryProcesses::Admin::UpdateParticipatoryProcess' => '61c1cfccfede0678a9dbe5171774fb50'
+      },
+      methods: { 'Decidim::Commands::ResourceHandler#form_attribute_values' => '0acaf0ef36c180cb67d77d0e44c88196' }
+    }
+  },
+  'app/overrides/forms/decidim/participatory_processes/admin/participatory_process_form_override.rb' => {
+    description: 'Adds the follow_counts_as_newsletter_opt_in setting to the admin process form',
+    tickets: ['https://github.com/puzzle/decidim-zuerich/issues/634'],
+    targets: {
+      classes: { 'Decidim::ParticipatoryProcesses::Admin::ParticipatoryProcessForm' => '5c80358e831636d49b31d3e52aa3969e' }
+    }
+  },
+  'app/overrides/lib/decidim/newsletter_encryptor_override.rb' => {
+    description: 'Adds the newsletter id to the unsubscribe token; the controller decrypts and splits it',
+    tickets: ['https://github.com/puzzle/decidim-zuerich/issues/634'],
+    targets: {
+      files: { 'decidim-core/lib/decidim/newsletter_encryptor.rb' => '9578d5d3216bcbe33922af967cb0d3f8' }
+    }
+  },
+  'app/overrides/mailers/decidim/newsletter_mailer_override.rb' => {
+    description: 'Copy of the newsletter mail action that puts the newsletter id into the unsubscribe token',
+    tickets: ['https://github.com/puzzle/decidim-zuerich/issues/634'],
+    targets: {
+      methods: { 'Decidim::NewsletterMailer#newsletter' => '0c53359cddf65bd6c87d2fe65d12c292' }
+    }
+  },
+  'app/overrides/models/decidim/newsletter_override.rb' => {
+    description: "Adds the user's follows on the processes whose followers got the newsletter without opt-in",
+    tickets: ['https://github.com/puzzle/decidim-zuerich/issues/634'],
+    targets: {
+      classes: { 'Decidim::Newsletter' => 'c641b20f5e6bdcec769831654e9f3af3' }
+    }
+  },
   'app/models/decidim_zuerich/geo/update_geo_index.rb' => {
     description: 'Removes destroyed records from the Geo index instead of crashing after commit',
     tickets: ['https://github.com/puzzle/decidim-zuerich/issues/641'],
@@ -327,6 +375,57 @@ DECIDIM_OVERRIDE_CHECKS = {
     targets: {
       methods: { 'Decidim::Upgrade::WysiwygMigrator#convert_list' => '69cd79586b6501b585d03f29485a831e' }
     }
+  },
+  'app/mailers/decidim_zuerich/surveys/survey_confirmation_mailer.rb' => {
+    description: 'Attaches the survey responses as CSV when the PDF export fails, so the mail still goes out',
+    tickets: ['https://github.com/puzzle/decidim-zuerich/issues/649'],
+    targets: {
+      methods: { 'Decidim::Surveys::SurveyConfirmationMailer#add_file_with_responses' => '99050ef8c26becad3283b450b2aafdff' }
+    }
+  },
+  'app/models/decidim_zuerich/close_meeting_reminder_default.rb' => {
+    description: 'Switches the close meeting reminder off for new admins; Decidim reminds admins unless it is "0"',
+    targets: {
+      methods: {
+        'Decidim::Meetings::CloseMeetingReminderGenerator#send_reminders' => 'ab80930dd429c322d726b635c5daee70',
+        'Decidim::Meetings::CloseMeetingReminderGenerator#space_admins' => 'ce748c17b7ae92a7659c538384bab689'
+      }
+    }
+  },
+  'app/controllers/decidim_zuerich/newsletters_controller.rb' => {
+    description: 'Unsubscribe asks first (GET), handles bad links, and unfollows opt-in-exempt processes',
+    tickets: ['https://github.com/puzzle/decidim-zuerich/issues/634'],
+    targets: {
+      classes: { 'Decidim::NewslettersController' => 'b7bcab12cfc92b0fa172c854d0af3651' }
+    }
+  },
+  'app/commands/decidim_zuerich/admin/deliver_newsletter.rb' => {
+    description: 'Passes the opt-in-exempt processes, taken with the recipients, to the newsletter job',
+    tickets: ['https://github.com/puzzle/decidim-zuerich/issues/634'],
+    targets: {
+      methods: {
+        'Decidim::Admin::DeliverNewsletter#send_newsletter!' => '2655bb068596475967cfb2e2b594b264',
+        'Decidim::Admin::DeliverNewsletter#recipients' => '6be4cab4f86ad337ef32a742b929d2e0'
+      }
+    }
+  },
+  'app/jobs/decidim_zuerich/admin/newsletter_job.rb' => {
+    description: 'Stores the opt-in-exempt processes on the newsletter when it is sent',
+    tickets: ['https://github.com/puzzle/decidim-zuerich/issues/634'],
+    targets: {
+      methods: { 'Decidim::Admin::NewsletterJob#extended_data' => '55866cd8c95e94656495d25a0b9c5545' }
+    }
+  },
+  'app/queries/decidim_zuerich/admin/newsletter_recipients.rb' => {
+    description: 'Followers of processes with follow_counts_as_newsletter_opt_in get its newsletters without opt-in',
+    tickets: ['https://github.com/puzzle/decidim-zuerich/issues/634'],
+    targets: {
+      methods: {
+        'Decidim::Admin::NewsletterRecipients#query' => '944df2ff3b7261eb7e12086712c49bdd',
+        'Decidim::Admin::NewsletterRecipients#recipients_base_query' => '8126ca4fddd39c1fbe681e8aa5929da1',
+        'Decidim::Admin::NewsletterRecipients#spaces' => 'f588a4385d4ac0f37dcd097db4f7979e'
+      }
+    }
   }
 }.freeze
 
@@ -367,14 +466,15 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
         checks = DECIDIM_OVERRIDE_CHECKS.fetch(file) { fail_with "#{file} has no entry in DECIDIM_OVERRIDE_CHECKS" }
         expect_valid_entry(file, checks)
         targets = checks[:targets]
-        expect(uncovered(file, targets)).to be_empty,
-                                            "Touches Decidim code its DECIDIM_OVERRIDE_CHECKS entry doesn't list:" \
-                                            "#{context(file, checks)}"
+        missing = uncovered(file, targets)
+        expect(missing).to be_empty, "Touches Decidim code its DECIDIM_OVERRIDE_CHECKS entry doesn't list " \
+                                     "#{missing.inspect}:#{context(file, checks)}"
 
         actual = targets.to_h { |kind, md5s| [kind, md5s.to_h { |name, _| [name, md5_of(kind, name)] }] }
-        expect(actual.values.flat_map { |md5s| md5s.select { |_, md5| md5.nil? }.keys })
-          .to be_empty, "No longer in Decidim, re-check:#{context(file, checks)}"
-        expect(actual).to eq(targets), "Decidim code changed, re-test and update the MD5s:#{context(file, checks)}"
+        gone = actual.values.flat_map { |md5s| md5s.select { |_, md5| md5.nil? }.keys }
+        expect(gone).to be_empty, "No longer in Decidim, re-check #{gone.inspect}:#{context(file, checks)}"
+        expect(actual).to eq(targets), "Decidim code changed, re-test and update the MD5s:#{context(file, checks)}  " \
+                                       "Current: #{actual.inspect}\n"
       end
     end
   end
@@ -389,7 +489,7 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
     message = "#{file} needs a description and targets in DECIDIM_OVERRIDE_CHECKS"
     expect(checks.values_at(:description, :targets)).to all(be_present), message
     unknown = (checks.keys - ENTRY_KEYS) + (checks[:targets].keys - TARGET_KINDS)
-    expect(unknown).to be_empty, "#{file}: unknown keys in its DECIDIM_OVERRIDE_CHECKS entry"
+    expect(unknown).to be_empty, "#{file}: unknown keys #{unknown.inspect} in its DECIDIM_OVERRIDE_CHECKS entry"
   end
 
   def context(file, checks)
@@ -423,7 +523,9 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
 
   # ['Base#method', Decidim file defining it, 'Base'] for each Decidim method the mixin overrides
   def mixin_overrides(file)
-    MIXINS[file].product(parse(file).grep(Prism::DefNode).map(&:name)).filter_map do |base, method|
+    # `def self.x` defines x on the mixin itself, not on the base
+    methods = parse(file).grep(Prism::DefNode).reject(&:receiver).map(&:name)
+    MIXINS[file].product(methods).filter_map do |base, method|
       path = upstream_file(base, method)
       ["#{base.name}##{method}", path, base.name] if path
     end
