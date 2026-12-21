@@ -27,8 +27,8 @@ module DefaceOverrideChecks
     .flat_map(&:values)
     .partition { |override| override.railtie_class == Rails.application.class.name }
 
-  # Other modules' overrides we already reported upstream, to silence their warnings. Delete an entry
-  # once the module fixed it. 'virtual_path: name' => 'where it was reported', e.g.
+  # Other modules' overrides the project lead decided to leave as they are, to silence their warnings.
+  # Delete an entry once the module fixed it. 'virtual_path: name' => 'upstream issue or the reason', e.g.
   #   IGNORED_MODULE_OVERRIDES = {
   #     'layouts/decidim/_head: geo_set_meta_scale' => 'https://github.com/<org>/<module>/issues/<n>'
   #   }.freeze
@@ -58,7 +58,12 @@ module DefaceOverrideChecks
         end
       end
       # Pending (yellow) locally too, instead of only the ::warning line between the dots
-      skip("Other modules' Deface overrides need review: #{warnings.join(', ')}") if warnings.any?
+      skip(<<~MSG) if warnings.any?
+        Deface overrides from other modules no longer apply, so the features they add are silently missing.
+               Bring this list to the project lead, who decides whether we spend time on it: fix it, report it
+               upstream, or add it to IGNORED_MODULE_OVERRIDES (deface_overrides_spec.rb) with the reason.
+        #{warnings.map { |key| "         - #{key}" }.join("\n")}
+      MSG
     end
   end
 
