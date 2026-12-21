@@ -4,11 +4,16 @@ en:
     attributes:
       content_block_attachment:
         logo: Logo
+      participatory_process:
+        follow_counts_as_newsletter_opt_in: Followers receive this process's newsletters without the platform-wide newsletter opt-in
   decidim:
     admin:
       filters:
         state_eq:
           label: State
+      newsletters:
+        select_recipients_to_deliver:
+          warning: "<strong>Attention:</strong> This newsletter will only be sent to users that have activated <em>I want to receive newsletters</em> in their notifications settings. Exception: if it is sent to the followers of a process with the setting <em>Followers receive this process's newsletters without the platform-wide newsletter opt-in</em>, its followers receive it even without that setting."
     budgets:
       projects:
         budget_confirm:
@@ -153,14 +158,37 @@ en:
           none: None
   decidim_zuerich:
     newsletters:
+      opt_in_unchanged: Your other newsletter settings remain unchanged.
       unsubscribe_confirm:
         confirm: Unsubscribe
         question: Do you want to unsubscribe from the newsletters of %{organization_name}?
+        unfollow: Stop following
+        unfollow_question:
+          one: Do you want to stop following this process and stop receiving its newsletters?
+          other: Do you want to stop following these processes and stop receiving their newsletters?
+      unsubscribe_follows:
+        already_unfollowed: You no longer follow the processes of this newsletter. Your settings were not changed.
+        refollow_hint: To receive the newsletters again, click "Follow" on the process page.
+        unfollowed:
+          one: 'You no longer follow this process and will not receive its newsletters:'
+          other: 'You no longer follow these processes and will not receive their newsletters:'
+      unsubscribe_keeps_follows:
+        still_followed:
+          one: 'You will no longer receive general newsletters. You will still receive the newsletters of this process you follow:'
+          other: 'You will no longer receive general newsletters. You will still receive the newsletters of these processes you follow:'
+        unfollow_hint:
+          one: To stop receiving them as well, click "Stop following" on the process page.
+          other: To stop receiving them as well, click "Stop following" on each process page.
       unsubscribe_not_applied:
         already_unsubscribed: You have already unsubscribed from the newsletter.
         expired: This unsubscribe link has expired.
         invalid: This unsubscribe link is invalid.
-        settings_unchanged_html: Your settings were not changed. You can unsubscribe from newsletters at any time in your <a href="%{link}">notification settings</a>.
+        settings_unchanged_html: Your settings were not changed. You can unsubscribe from newsletters at any time in your <a href="%{link}">notification settings</a> or stop following a process.
+    participatory_processes:
+      admin:
+        form:
+          follow_counts_as_newsletter_opt_in_help: Following this process counts as consent for newsletters sent to its followers. All other newsletters still require the platform-wide newsletter opt-in.
+          newsletter: Newsletter
     reply_to:
       default: ''
       meinquartier: kontakt@meinquartier.zuerich

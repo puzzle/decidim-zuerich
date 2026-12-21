@@ -1,13 +1,14 @@
-<main class="layout-1col cols-6" role="main">
-  <div class="text-center py-12">
-    <h1 class="h1 decorator inline-block text-left"><%= t("decidim.newsletters.unsubscribe.unsubscribe") %></h1>
+<%= render layout: "decidim_zuerich/newsletters/page" do %>
+  <div class="editor-content rich-text-display">
+    <% if @processes_to_unfollow.present? %>
+      <p><%= t("decidim_zuerich.newsletters.unsubscribe_confirm.unfollow_question", count: @processes_to_unfollow.size) %></p>
+      <%= render "decidim_zuerich/newsletters/processes", processes: @processes_to_unfollow %>
+      <p><%= t("decidim_zuerich.newsletters.opt_in_unchanged") %></p>
+      <% label = t("decidim_zuerich.newsletters.unsubscribe_confirm.unfollow") %>
+    <% else %>
+      <p><%= t("decidim_zuerich.newsletters.unsubscribe_confirm.question", organization_name: translated_attribute(current_organization.name)) %></p>
+      <% label = t("decidim_zuerich.newsletters.unsubscribe_confirm.confirm") %>
+    <% end %>
   </div>
-  <div class="page__container">
-    <div class="editor-content">
-      <div class="rich-text-display">
-        <%= t("decidim_zuerich.newsletters.unsubscribe_confirm.question", organization_name: translated_attribute(current_organization.name)) %>
-      </div>
-    </div>
-    <%= button_to t("decidim_zuerich.newsletters.unsubscribe_confirm.confirm"), decidim.unsubscribe_newsletters_path, params: { u: params[:u] }, class: "button button__lg button__secondary mt-6" %>
-  </div>
-</main>
+  <%= button_to label, decidim.unsubscribe_newsletters_path, params: { u: params[:u] }, class: "button button__lg button__secondary mt-6" %>
+<% end %>
