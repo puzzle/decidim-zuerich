@@ -84,14 +84,22 @@ de:
         confirm: Abmelden
         question: Möchten Sie sich von den Newslettern von %{organization_name} abmelden?
         unfollow: Nicht mehr folgen
-        unfollow_question: Möchten Sie diesen Prozessen nicht mehr folgen und deren Newsletter nicht mehr erhalten?
+        unfollow_question:
+          one: Möchten Sie diesem Prozess nicht mehr folgen und dessen Newsletter nicht mehr erhalten?
+          other: Möchten Sie diesen Prozessen nicht mehr folgen und deren Newsletter nicht mehr erhalten?
       unsubscribe_follows:
         already_unfollowed: Sie folgen den Prozessen dieses Newsletters nicht mehr. Ihre Einstellungen wurden nicht geändert.
-        refollow_hint: Wenn Sie deren Newsletter wieder erhalten möchten, können Sie den Prozessen jederzeit wieder folgen.
-        unfollowed: 'Sie folgen diesen Prozessen nicht mehr und erhalten deren Newsletter nicht mehr:'
+        refollow_hint: Wenn Sie die Newsletter wieder erhalten möchten, klicken Sie auf der Seite des Prozesses auf «Folgen».
+        unfollowed:
+          one: 'Sie folgen diesem Prozess nicht mehr und erhalten dessen Newsletter nicht mehr:'
+          other: 'Sie folgen diesen Prozessen nicht mehr und erhalten deren Newsletter nicht mehr:'
       unsubscribe_keeps_follows:
-        still_followed: 'Sie erhalten keine allgemeinen Newsletter mehr. Die Newsletter dieser Prozesse, denen Sie folgen, erhalten Sie weiterhin:'
-        unfollow_hint: Um auch diese nicht mehr zu erhalten, klicken Sie auf der Seite des Prozesses auf «Nicht mehr folgen».
+        still_followed:
+          one: 'Sie erhalten keine allgemeinen Newsletter mehr. Die Newsletter dieses Prozesses, dem Sie folgen, erhalten Sie weiterhin:'
+          other: 'Sie erhalten keine allgemeinen Newsletter mehr. Die Newsletter dieser Prozesse, denen Sie folgen, erhalten Sie weiterhin:'
+        unfollow_hint:
+          one: Um auch diese nicht mehr zu erhalten, klicken Sie auf der Seite des Prozesses auf «Nicht mehr folgen».
+          other: Um auch diese nicht mehr zu erhalten, klicken Sie auf der Seite des jeweiligen Prozesses auf «Nicht mehr folgen».
       unsubscribe_not_applied:
         already_unsubscribed: Sie sind bereits vom Newsletter abgemeldet.
         expired: Dieser Abmeldelink ist abgelaufen.

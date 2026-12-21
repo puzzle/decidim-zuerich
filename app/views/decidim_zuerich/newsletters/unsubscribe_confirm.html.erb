@@ -1,7 +1,7 @@
 <%= render layout: "decidim_zuerich/newsletters/page" do %>
   <div class="editor-content rich-text-display">
     <% if @processes_to_unfollow.present? %>
-      <p><%= t("decidim_zuerich.newsletters.unsubscribe_confirm.unfollow_question") %></p>
+      <p><%= t("decidim_zuerich.newsletters.unsubscribe_confirm.unfollow_question", count: @processes_to_unfollow.size) %></p>
       <%= render "decidim_zuerich/newsletters/processes", processes: @processes_to_unfollow %>
       <p><%= t("decidim_zuerich.newsletters.opt_in_unchanged") %></p>
       <% label = t("decidim_zuerich.newsletters.unsubscribe_confirm.unfollow") %>
