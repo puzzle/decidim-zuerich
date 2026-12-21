@@ -19,9 +19,13 @@ require 'prism'
 #   targets: { the Decidim code it depends on, only this is checked (required):
 #     files:   { 'path in a Decidim gem' => MD5 },
 #     classes: { 'Decidim::Class' => MD5 of the class body },
-#     methods: { 'Decidim::Class#method' => MD5 of the method }
+#     methods: { 'Decidim::Class#method' => MD5 of the instance method,
+#                'Decidim::Class.method' => MD5 of the class method (`def self.method`) }
 #   }
 # }
+#
+# Overrides that only call a DSL (attribute, before_action, validates) define no method the check can
+# see: list the class, or the method the DSL affects (e.g. the action a before_action guards).
 
 # Devise mails copied into the app, one entry per file: { mail => MD5 of Devise's file }
 devise_mails = lambda do |description, tickets, md5s|
@@ -179,7 +183,7 @@ DECIDIM_OVERRIDE_CHECKS = {
       files: { 'lib/decidim/newsletter_encryptor.rb' => '9578d5d3216bcbe33922af967cb0d3f8' }
     }
   },
-  'app/overrides/mailers/decidim/newsletter_mailer_override.rb' => {
+  'app/mailers/decidim_zuerich/newsletter_mailer.rb' => {
     description: 'Prepended #mail swaps the unsubscribe token for one with the newsletter id before rendering',
     tickets: ['https://github.com/puzzle/decidim-zuerich/issues/634'],
     targets: {
@@ -353,16 +357,10 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
   # Decidim code our file touches that its targets don't cover
   def uncovered(file, targets)
     return [file] - targets.fetch(:files, {}).keys if REPLACED.include?(file)
-    return uncovered_by_override(file, targets) if RUBY_OVERRIDES.include?(file)
+    return uncovered_by_class_eval(file, targets) if RUBY_OVERRIDES.include?(file)
     return uncovered_by_mixin(mixin_overrides(MIXINS[file], defined_methods(file)), targets) if MIXINS.key?(file)
 
     []
-  end
-
-  # A reopened Decidim class prepending a module it defines is checked like a mixin over that class
-  def uncovered_by_override(file, targets)
-    prepended = prepend_overrides(file)
-    prepended ? uncovered_by_mixin(prepended, targets) : uncovered_by_class_eval(file, targets)
   end
 
   # Each method the override defines, unless the targets cover its whole class or the class's file
@@ -372,7 +370,7 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
     return [] if targets.fetch(:classes, {}).key?(constant)
     return [] if targets.fetch(:files, {}).keys.any? { |key| decidim_file(key) == class_file }
 
-    methods.map { |method| "#{constant}##{method}" } - targets.fetch(:methods, {}).keys
+    methods.map { |method| "#{constant}#{method}" } - targets.fetch(:methods, {}).keys
   end
 
   # Each Decidim method the mixin overrides, unless the targets cover it, its base class or the file defining it
@@ -400,7 +398,7 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
     upstream = base.instance_method(method)
     upstream = upstream.super_method until upstream.nil? || decidim_path?(upstream.source_location.first)
     upstream&.source_location&.first ||
-      (Module.const_source_location(base.name).first if method_node(base.name, method.to_s))
+      (Module.const_source_location(base.name).first if method_node(base.name, "##{method}"))
   end
 
   def decidim_path?(path)
@@ -408,47 +406,17 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
   end
 
   def parse(file)
-    tree(file).breadth_first_search_all { true }
+    Prism.parse_file(Rails.root.join(file).to_s).value.breadth_first_search_all { true }
   end
 
-  def tree(file)
-    Prism.parse_file(Rails.root.join(file).to_s).value
-  end
-
-  # The patched constant and the methods an override defines
+  # The patched constant and the methods an override defines, as '#instance_method' or '.class_method'
   def parse_override(file)
     nodes = parse(file)
     class_eval = nodes.find { |node| node.is_a?(Prism::CallNode) && node.name == :class_eval }
-    unless class_eval
-      raise "#{file}: found neither `class_eval` nor a prepended module, the override check can't parse it"
-    end
+    raise "#{file}: no `class_eval`, the override check can't parse it" unless class_eval
 
-    [class_eval.receiver.full_name, nodes.grep(Prism::DefNode).map { |node| node.name.to_s }]
-  end
-
-  # mixin_overrides of each module an override prepends to the class it reopens, nil if it prepends none
-  def prepend_overrides(file)
-    pairs = prepends(file)
-    return if pairs.empty?
-
-    pairs.flat_map do |base, mixin|
-      mixin_overrides([base], mixin.instance_methods(false) + mixin.private_instance_methods(false))
-    end
-  end
-
-  # [reopened class, prepended module] for each `prepend` in an override
-  def prepends(file)
-    scoped_nodes(tree(file)).flat_map do |node, scope|
-      next [] unless node.is_a?(Prism::CallNode) && node.name == :prepend && node.receiver.nil?
-
-      node.arguments.arguments.map { |arg| [scope.constantize, "#{scope}::#{arg.full_name}".constantize] }
-    end
-  end
-
-  # Each node with the name of the class/module it is nested in
-  def scoped_nodes(node, scope = [])
-    scope = [*scope, node.constant_path.full_name] if [Prism::ClassNode, Prism::ModuleNode].include?(node.class)
-    [[node, scope.join('::')], *node.compact_child_nodes.flat_map { |child| scoped_nodes(child, scope) }]
+    methods = nodes.grep(Prism::DefNode).map { |node| "#{node.receiver ? '.' : '#'}#{node.name}" }
+    [class_eval.receiver.full_name, methods]
   end
 
   # Unknown kind raises NoMatchingPatternError
@@ -456,7 +424,7 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
     case kind
     in :files then (path = decidim_file(name)) && Digest::MD5.file(path).hexdigest
     in :classes then md5(class_node(name)&.slice)
-    in :methods then md5(method_node(*name.split('#'))&.slice)
+    in :methods then md5(method_node(*name.split(/(?=[#.])/, 2))&.slice)
     end
   end
 
@@ -482,7 +450,10 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
     end
   end
 
+  # method: '#instance_method' or '.class_method'
   def method_node(constant, method)
-    class_node(constant)&.breadth_first_search { |node| node.is_a?(Prism::DefNode) && node.name.to_s == method }
+    class_node(constant)&.breadth_first_search do |node|
+      node.is_a?(Prism::DefNode) && node.name.to_s == method[1..] && node.receiver.nil? == method.start_with?('#')
+    end
   end
 end
