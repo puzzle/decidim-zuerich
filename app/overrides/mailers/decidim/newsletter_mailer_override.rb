@@ -13,41 +13,33 @@
 # Why?:
 #   #634: Put the newsletter id into the unsubscribe token of the mail, if the recipient
 #   follows a targeted process whose followers get this newsletter without the opt-in.
+#   `newsletter` sets the default token and then calls `mail`, which renders the templates,
+#   so the token is replaced in `mail` before the rendering.
 #
-#   Original Code:
+#   Original Code (in `newsletter`):
 #   ```ruby
 #   @encrypted_token = Decidim::NewsletterEncryptor.sent_at_encrypted(@user.id, @newsletter.sent_at)
 #   ```
 #
 ###
 
-Decidim::NewsletterMailer.class_eval do
-  # Verbatim copy of the original method except the token line, keep it diffable.
-  def newsletter(user, newsletter, preview = nil) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
-    return if user.email.blank?
+module Decidim
+  # nodoc
+  class NewsletterMailer
+    # Named and nested in the class, so loading this file again does not prepend twice.
+    module OptInExemptToken
+      private
 
-    @organization = user.organization
-    @newsletter = newsletter
-    @user = user
-    @preview = preview
-
-    @custom_url_for_mail_root =
-      if @preview
-        '#'
-      elsif Decidim.config.track_newsletter_links
-        custom_url_for_mail_root(@organization, @newsletter.id)
+      def mail(...)
+        # Previews pass a Decidim::Admin::FakeNewsletter and get an expired token anyway (sent_at nil).
+        if !@preview && @newsletter.opt_in_exempt_follows(@user).exists?
+          @encrypted_token =
+            Decidim::NewsletterEncryptor.sent_at_encrypted(@user.id, @newsletter.sent_at, @newsletter.id)
+        end
+        super
       end
-    # Previews pass a Decidim::Admin::FakeNewsletter and get an expired token anyway (sent_at nil).
-    newsletter_id = @newsletter.id if !@preview && @newsletter.opt_in_exempt_follows(@user).exists?
-    @encrypted_token = Decidim::NewsletterEncryptor.sent_at_encrypted(@user.id, @newsletter.sent_at, newsletter_id)
-
-    with_user(user) do
-      uninterpolated_subject =
-        @newsletter.subject[I18n.locale.to_s].presence || @newsletter.subject[@organization.default_locale]
-
-      @subject = parse_interpolations(uninterpolated_subject, user, @newsletter.id)
-
-      mail(to: "#{user.name} <#{user.email}>", subject: @subject)
     end
+
+    prepend OptInExemptToken
   end
 end

@@ -36,7 +36,7 @@ module DecidimZuerich
 
       def form_data
         process_ids = Decidim::Admin::NewsletterRecipients.new(form).opt_in_exempt_processes.map(&:id)
-        form.as_json.merge('follow_counts_as_newsletter_opt_in_process_ids' => process_ids)
+        form.as_json.merge(NewsletterJob::OPT_IN_EXEMPT_PROCESS_IDS_KEY => process_ids)
       end
     end
   end
