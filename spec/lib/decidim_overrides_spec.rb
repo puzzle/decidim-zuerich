@@ -309,7 +309,7 @@ DECIDIM_OVERRIDE_CHECKS = {
     }
   },
   'app/overrides/mailers/decidim/newsletter_mailer_override.rb' => {
-    description: 'Copy of the newsletter mail action that puts the newsletter id into the unsubscribe token',
+    description: 'Prepended #mail swaps the unsubscribe token for one with the newsletter id before rendering',
     tickets: ['https://github.com/puzzle/decidim-zuerich/issues/634'],
     targets: {
       methods: { 'Decidim::NewsletterMailer#newsletter' => '0c53359cddf65bd6c87d2fe65d12c292' }
@@ -499,14 +499,20 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
   # Decidim code our file touches that its targets don't cover
   def uncovered(file, targets)
     return [file] - targets.fetch(:files, {}).keys.map { |key| without_gem(key) } if REPLACED.include?(file)
-    return uncovered_by_ruby_override(file, targets) if RUBY_OVERRIDES.include?(file)
-    return uncovered_by_mixin(file, targets) if MIXINS.key?(file)
+    return uncovered_by_override(file, targets) if RUBY_OVERRIDES.include?(file)
+    return uncovered_by_mixin(mixin_overrides(MIXINS[file], defined_methods(file)), targets) if MIXINS.key?(file)
 
     []
   end
 
+  # A reopened Decidim class prepending a module it defines is checked like a mixin over that class
+  def uncovered_by_override(file, targets)
+    prepended = prepend_overrides(file)
+    prepended ? uncovered_by_mixin(prepended, targets) : uncovered_by_class_eval(file, targets)
+  end
+
   # Each method the override defines, unless the targets cover its whole class or the class's file
-  def uncovered_by_ruby_override(file, targets)
+  def uncovered_by_class_eval(file, targets)
     constant, methods = parse_override(file)
     class_file = Module.const_source_location(constant)&.first
     return [] if targets.fetch(:classes, {}).key?(constant)
@@ -516,16 +522,19 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
   end
 
   # Each Decidim method the mixin overrides, unless the targets cover it, its base class or the file defining it
-  def uncovered_by_mixin(file, targets)
+  def uncovered_by_mixin(overrides, targets)
     covered = targets.values.flat_map(&:keys) + targets.fetch(:files, {}).keys.map { |key| decidim_file(key) }
-    mixin_overrides(file).reject { |override| override.intersect?(covered) }.map(&:first)
+    overrides.reject { |override| override.intersect?(covered) }.map(&:first)
+  end
+
+  # Instance methods a mixin file defines; `def self.x` defines x on the mixin itself, not on the base
+  def defined_methods(file)
+    parse(file).grep(Prism::DefNode).reject(&:receiver).map(&:name)
   end
 
   # ['Base#method', Decidim file defining it, 'Base'] for each Decidim method the mixin overrides
-  def mixin_overrides(file)
-    # `def self.x` defines x on the mixin itself, not on the base
-    methods = parse(file).grep(Prism::DefNode).reject(&:receiver).map(&:name)
-    MIXINS[file].product(methods).filter_map do |base, method|
+  def mixin_overrides(bases, methods)
+    bases.product(methods).filter_map do |base, method|
       path = upstream_file(base, method)
       ["#{base.name}##{method}", path, base.name] if path
     end
@@ -545,14 +554,47 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
   end
 
   def parse(file)
-    all_nodes(Prism.parse_file(Rails.root.join(file).to_s).value)
+    all_nodes(tree(file))
+  end
+
+  def tree(file)
+    Prism.parse_file(Rails.root.join(file).to_s).value
   end
 
   # The patched constant and the methods an override defines
   def parse_override(file)
     nodes = parse(file)
     class_eval = nodes.find { |node| node.is_a?(Prism::CallNode) && node.name == :class_eval }
+    unless class_eval
+      fail_with "#{file}: found neither `class_eval` nor a prepended module, the override check can't parse it"
+    end
+
     [class_eval.receiver.full_name, nodes.grep(Prism::DefNode).map { |node| node.name.to_s }]
+  end
+
+  # mixin_overrides of each module an override prepends to the class it reopens, nil if it prepends none
+  def prepend_overrides(file)
+    pairs = prepends(file)
+    return if pairs.empty?
+
+    pairs.flat_map do |base, mixin|
+      mixin_overrides([base], mixin.instance_methods(false) + mixin.private_instance_methods(false))
+    end
+  end
+
+  # [reopened class, prepended module] for each `prepend` in an override
+  def prepends(file)
+    scoped_nodes(tree(file)).flat_map do |node, scope|
+      next [] unless node.is_a?(Prism::CallNode) && node.name == :prepend && node.receiver.nil?
+
+      node.arguments.arguments.map { |arg| [scope.constantize, "#{scope}::#{arg.full_name}".constantize] }
+    end
+  end
+
+  # Each node with the name of the class/module it is nested in
+  def scoped_nodes(node, scope = [])
+    scope = [*scope, node.constant_path.full_name] if [Prism::ClassNode, Prism::ModuleNode].include?(node.class)
+    [[node, scope.join('::')], *node.compact_child_nodes.flat_map { |child| scoped_nodes(child, scope) }]
   end
 
   def md5_of(kind, name)
