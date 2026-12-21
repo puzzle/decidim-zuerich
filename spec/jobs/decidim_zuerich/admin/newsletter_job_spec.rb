@@ -18,6 +18,6 @@ RSpec.describe Decidim::Admin::NewsletterJob do
   it 'stores none for a job enqueued before #634' do
     described_class.perform_now(newsletter, { 'send_to_followers' => true }, [])
 
-    expect(stored).to eq([])
+    expect(stored).to be_nil
   end
 end

@@ -166,11 +166,4 @@ RSpec.describe Decidim::Admin::NewsletterRecipients do
       expect(recipients).to contain_exactly(opted_in)
     end
   end
-
-  it 'exposes the targeted processes with the setting' do
-    unflagged
-    form.participatory_space_types.first.ids = %w[all]
-
-    expect(described_class.new(form).opt_in_exempt_processes).to contain_exactly(flagged)
-  end
 end

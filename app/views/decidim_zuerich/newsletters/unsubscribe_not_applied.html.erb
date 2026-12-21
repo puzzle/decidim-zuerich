@@ -1,11 +1,6 @@
 <%= render layout: "decidim_zuerich/newsletters/page" do %>
-  <div class="editor-content">
-    <div class="rich-text-display">
-      <%= t("decidim_zuerich.newsletters.unsubscribe_not_applied.#{@reason}") %>
-    </div>
-    <br>
-    <div class="rich-text-display">
-      <%= t("decidim_zuerich.newsletters.unsubscribe_not_applied.settings_unchanged_html", link: decidim.notifications_settings_path) %>
-    </div>
+  <div class="editor-content rich-text-display">
+    <p><%= t("decidim_zuerich.newsletters.unsubscribe_not_applied.#{@reason}") %></p>
+    <p><%= t("decidim_zuerich.newsletters.unsubscribe_not_applied.settings_unchanged_html", link: decidim.notifications_settings_path) %></p>
   </div>
 <% end %>
