@@ -27,9 +27,9 @@ module DecidimZuerich
       private
 
       # Taken with the recipients when the admin delivered (see DecidimZuerich::Admin::DeliverNewsletter).
+      # Jobs enqueued before #634 lack the key; Newsletter#opt_in_exempt_follows treats that as none.
       def extended_data
-        process_ids = Array(@form[OPT_IN_EXEMPT_PROCESS_IDS_KEY])
-        super.merge(OPT_IN_EXEMPT_PROCESS_IDS_KEY => process_ids)
+        super.merge(@form.slice(OPT_IN_EXEMPT_PROCESS_IDS_KEY))
       end
     end
   end
