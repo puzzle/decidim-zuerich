@@ -21,12 +21,15 @@ module DecidimZuerich
   module Admin
     # nodoc
     module NewsletterJob
+      # Key in the form data passed to the job and in the extended_data of the newsletter.
+      OPT_IN_EXEMPT_PROCESS_IDS_KEY = 'follow_counts_as_newsletter_opt_in_process_ids'
+
       private
 
       # Taken with the recipients when the admin delivered (see DecidimZuerich::Admin::DeliverNewsletter).
       def extended_data
-        process_ids = Array(@form['follow_counts_as_newsletter_opt_in_process_ids'])
-        super.merge(follow_counts_as_newsletter_opt_in_process_ids: process_ids)
+        process_ids = Array(@form[OPT_IN_EXEMPT_PROCESS_IDS_KEY])
+        super.merge(OPT_IN_EXEMPT_PROCESS_IDS_KEY => process_ids)
       end
     end
   end
