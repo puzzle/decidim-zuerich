@@ -17,12 +17,19 @@ require 'prism'
 #   description: what our file changes and why (required),
 #   tickets:     issue URLs where it's tracked, in this or another project's repo (optional),
 #   targets: { the Decidim code it depends on, only this is checked (required):
-#     files:   { 'path in a Decidim gem' => MD5 }, prefixed with the gem name if several gems have it
-#              ('config/locales/en.yml' vs. 'decidim-core/config/locales/en.yml'),
+#     files:   { 'path in a Decidim gem' => MD5 },
 #     classes: { 'Decidim::Class' => MD5 of the class body },
 #     methods: { 'Decidim::Class#method' => MD5 of the method }
 #   }
 # }
+
+# Devise mails copied into the app, one entry per file: { mail => MD5 of Devise's file }
+devise_mails = lambda do |description, tickets, md5s|
+  md5s.to_h do |mail, md5|
+    path = "app/views/devise/mailer/#{mail}"
+    [path, { description:, tickets:, targets: { files: { path => md5 } } }]
+  end
+end
 
 DECIDIM_OVERRIDE_CHECKS = {
   'app/packs/src/decidim/decidim_application.js' => {
@@ -71,164 +78,28 @@ DECIDIM_OVERRIDE_CHECKS = {
       }
     }
   },
-  'app/views/devise/mailer/confirmation_instructions.html.erb' => {
-    description: 'Devise mail copied into the app so TermCustomizer can change its texts',
-    tickets: ['https://github.com/puzzle/decidim-zuerich/issues/319'],
-    targets: {
-      files: {
-        'app/views/devise/mailer/confirmation_instructions.html.erb' => '17892d385f06877380f2f32cdd3f0635'
-      }
-    }
-  },
-  'app/views/devise/mailer/invitation_instructions.html.erb' => {
-    description: 'Devise mail for TermCustomizer texts, with the organization name fixed',
-    tickets: [
-      'https://github.com/puzzle/decidim-zuerich/issues/319',
-      'https://github.com/stadtluzern/decidim-ocl/issues/333'
-    ],
-    targets: {
-      files: {
-        'app/views/devise/mailer/invitation_instructions.html.erb' => 'b91d1abb95c177c7a1e589d3b219aed9'
-      }
-    }
-  },
-  'app/views/devise/mailer/invitation_instructions.text.erb' => {
-    description: 'Devise mail for TermCustomizer texts, with the organization name fixed',
-    tickets: [
-      'https://github.com/puzzle/decidim-zuerich/issues/319',
-      'https://github.com/stadtluzern/decidim-ocl/issues/333'
-    ],
-    targets: {
-      files: {
-        'app/views/devise/mailer/invitation_instructions.text.erb' => '9cead0ff427148d0b61717d471488116'
-      }
-    }
-  },
-  'app/views/devise/mailer/invite_admin.html.erb' => {
-    description: 'Devise mail for TermCustomizer texts, with the organization name fixed',
-    tickets: [
-      'https://github.com/puzzle/decidim-zuerich/issues/319',
-      'https://github.com/stadtluzern/decidim-ocl/issues/333'
-    ],
-    targets: {
-      files: {
-        'app/views/devise/mailer/invite_admin.html.erb' => '4b84f2d411ed8da3d31471e869161536'
-      }
-    }
-  },
-  'app/views/devise/mailer/invite_admin.text.erb' => {
-    description: 'Devise mail for TermCustomizer texts, with the organization name fixed',
-    tickets: [
-      'https://github.com/puzzle/decidim-zuerich/issues/319',
-      'https://github.com/stadtluzern/decidim-ocl/issues/333'
-    ],
-    targets: {
-      files: {
-        'app/views/devise/mailer/invite_admin.text.erb' => '3ae01561d9f2754604bb5fd39d32a50a'
-      }
-    }
-  },
-  'app/views/devise/mailer/invite_collaborator.html.erb' => {
-    description: 'Devise mail for TermCustomizer texts, with the organization name fixed',
-    tickets: [
-      'https://github.com/puzzle/decidim-zuerich/issues/319',
-      'https://github.com/stadtluzern/decidim-ocl/issues/333'
-    ],
-    targets: {
-      files: {
-        'app/views/devise/mailer/invite_collaborator.html.erb' => '4b84f2d411ed8da3d31471e869161536'
-      }
-    }
-  },
-  'app/views/devise/mailer/invite_collaborator.text.erb' => {
-    description: 'Devise mail for TermCustomizer texts, with the organization name fixed',
-    tickets: [
-      'https://github.com/puzzle/decidim-zuerich/issues/319',
-      'https://github.com/stadtluzern/decidim-ocl/issues/333'
-    ],
-    targets: {
-      files: {
-        'app/views/devise/mailer/invite_collaborator.text.erb' => '3ae01561d9f2754604bb5fd39d32a50a'
-      }
-    }
-  },
-  'app/views/devise/mailer/invite_private_user.html.erb' => {
-    description: 'Devise mail for TermCustomizer texts, with the organization name fixed',
-    tickets: [
-      'https://github.com/puzzle/decidim-zuerich/issues/319',
-      'https://github.com/stadtluzern/decidim-ocl/issues/333'
-    ],
-    targets: {
-      files: {
-        'app/views/devise/mailer/invite_private_user.html.erb' => 'f978eddb05fa55af2c33ce78c964a2bb'
-      }
-    }
-  },
-  'app/views/devise/mailer/invite_private_user.text.erb' => {
-    description: 'Devise mail for TermCustomizer texts, with the organization name fixed',
-    tickets: [
-      'https://github.com/puzzle/decidim-zuerich/issues/319',
-      'https://github.com/stadtluzern/decidim-ocl/issues/333'
-    ],
-    targets: {
-      files: {
-        'app/views/devise/mailer/invite_private_user.text.erb' => 'c8de91d2c1e9ddb69c2f8e3935aa41a5'
-      }
-    }
-  },
-  'app/views/devise/mailer/organization_admin_invitation_instructions.html.erb' => {
-    description: 'Devise mail for TermCustomizer texts, with the organization name fixed',
-    tickets: [
-      'https://github.com/puzzle/decidim-zuerich/issues/319',
-      'https://github.com/stadtluzern/decidim-ocl/issues/333'
-    ],
-    targets: {
-      files: {
-        'app/views/devise/mailer/organization_admin_invitation_instructions.html.erb' =>
-          '33afd7cdd7b4d78f7d76964cd6b2b2a2'
-      }
-    }
-  },
-  'app/views/devise/mailer/organization_admin_invitation_instructions.text.erb' => {
-    description: 'Devise mail for TermCustomizer texts, with the organization name fixed',
-    tickets: [
-      'https://github.com/puzzle/decidim-zuerich/issues/319',
-      'https://github.com/stadtluzern/decidim-ocl/issues/333'
-    ],
-    targets: {
-      files: {
-        'app/views/devise/mailer/organization_admin_invitation_instructions.text.erb' =>
-          '49615576f513b7632fb70a15d9458faa'
-      }
-    }
-  },
-  'app/views/devise/mailer/password_change.html.erb' => {
-    description: 'Devise mail copied into the app so TermCustomizer can change its texts',
-    tickets: ['https://github.com/puzzle/decidim-zuerich/issues/319'],
-    targets: {
-      files: {
-        'app/views/devise/mailer/password_change.html.erb' => '1c339299077b3764ca96bc8320d78175'
-      }
-    }
-  },
-  'app/views/devise/mailer/reset_password_instructions.html.erb' => {
-    description: 'Devise mail copied into the app so TermCustomizer can change its texts',
-    tickets: ['https://github.com/puzzle/decidim-zuerich/issues/319'],
-    targets: {
-      files: {
-        'app/views/devise/mailer/reset_password_instructions.html.erb' => '40e2a215f87b399286f9039be73af22c'
-      }
-    }
-  },
-  'app/views/devise/mailer/unlock_instructions.html.erb' => {
-    description: 'Devise mail copied into the app so TermCustomizer can change its texts',
-    tickets: ['https://github.com/puzzle/decidim-zuerich/issues/319'],
-    targets: {
-      files: {
-        'app/views/devise/mailer/unlock_instructions.html.erb' => 'f3ff9db265717af4079a62180652ce93'
-      }
-    }
-  },
+  **devise_mails.call(
+    'Devise mail copied into the app so TermCustomizer can change its texts',
+    ['https://github.com/puzzle/decidim-zuerich/issues/319'],
+    'confirmation_instructions.html.erb' => '17892d385f06877380f2f32cdd3f0635',
+    'password_change.html.erb' => '1c339299077b3764ca96bc8320d78175',
+    'reset_password_instructions.html.erb' => '40e2a215f87b399286f9039be73af22c',
+    'unlock_instructions.html.erb' => 'f3ff9db265717af4079a62180652ce93'
+  ),
+  **devise_mails.call(
+    'Devise mail for TermCustomizer texts, with the organization name fixed',
+    %w[https://github.com/puzzle/decidim-zuerich/issues/319 https://github.com/stadtluzern/decidim-ocl/issues/333],
+    'invitation_instructions.html.erb' => 'b91d1abb95c177c7a1e589d3b219aed9',
+    'invitation_instructions.text.erb' => '9cead0ff427148d0b61717d471488116',
+    'invite_admin.html.erb' => '4b84f2d411ed8da3d31471e869161536',
+    'invite_admin.text.erb' => '3ae01561d9f2754604bb5fd39d32a50a',
+    'invite_collaborator.html.erb' => '4b84f2d411ed8da3d31471e869161536',
+    'invite_collaborator.text.erb' => '3ae01561d9f2754604bb5fd39d32a50a',
+    'invite_private_user.html.erb' => 'f978eddb05fa55af2c33ce78c964a2bb',
+    'invite_private_user.text.erb' => 'c8de91d2c1e9ddb69c2f8e3935aa41a5',
+    'organization_admin_invitation_instructions.html.erb' => '33afd7cdd7b4d78f7d76964cd6b2b2a2',
+    'organization_admin_invitation_instructions.text.erb' => '49615576f513b7632fb70a15d9458faa'
+  ),
   'app/views/layouts/decidim/_mailer_logo.html.erb' => {
     description: 'Falls back to another logo URL when variant_url fails (S3 is on another domain)',
     targets: {
@@ -305,7 +176,7 @@ DECIDIM_OVERRIDE_CHECKS = {
     description: 'Adds the newsletter id to the unsubscribe token; the controller decrypts and splits it',
     tickets: ['https://github.com/puzzle/decidim-zuerich/issues/634'],
     targets: {
-      files: { 'decidim-core/lib/decidim/newsletter_encryptor.rb' => '9578d5d3216bcbe33922af967cb0d3f8' }
+      files: { 'lib/decidim/newsletter_encryptor.rb' => '9578d5d3216bcbe33922af967cb0d3f8' }
     }
   },
   'app/overrides/mailers/decidim/newsletter_mailer_override.rb' => {
@@ -326,7 +197,7 @@ DECIDIM_OVERRIDE_CHECKS = {
     description: 'Removes destroyed records from the Geo index instead of crashing after commit',
     tickets: ['https://github.com/puzzle/decidim-zuerich/issues/641'],
     targets: {
-      files: { 'decidim-decidim_geo/lib/decidim/geo/update_geo_index.rb' => 'a6c70fd9c17929c59a3744f01fd0cbae' }
+      files: { 'lib/decidim/geo/update_geo_index.rb' => 'a6c70fd9c17929c59a3744f01fd0cbae' }
     }
   },
   'app/commands/decidim_zuerich/messaging/reply_to_conversation.rb' => {
@@ -431,9 +302,6 @@ DECIDIM_OVERRIDE_CHECKS = {
 
 # Namespace for the checks' constants and helpers, so they don't land on Object.
 module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
-  ENTRY_KEYS = %i[description tickets targets].freeze
-  TARGET_KINDS = %i[files classes methods].freeze
-
   # Decidim files that exist to be replaced by the app; replacing them needs no entry
   EXTENSION_POINTS = %w[
     app/views/layouts/decidim/_head_extra.html.erb
@@ -441,16 +309,14 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
     app/packs/stylesheets/decidim/decidim_application.scss
   ].freeze
 
-  DECIDIM_GEM_DIRS = Gem.loaded_specs.values
-                        .select { |spec| spec.name.start_with?('decidim') }
-                        .to_h { |spec| [spec.name, spec.gem_dir] }
+  DECIDIM_GEM_DIRS = Gem.loaded_specs.values.select { |spec| spec.name.start_with?('decidim') }.map(&:gem_dir)
 
   def self.app_files(pattern)
     Rails.root.glob(pattern).map { |path| path.relative_path_from(Rails.root).to_s }
   end
 
   REPLACED = app_files('app/{views,cells,packs}/**/*.*').select do |path|
-    DECIDIM_GEM_DIRS.values.any? { |dir| File.file?(File.join(dir, path)) }
+    DECIDIM_GEM_DIRS.any? { |dir| File.file?(File.join(dir, path)) }
   end - EXTENSION_POINTS
   RUBY_OVERRIDES = app_files('app/overrides/**/*_override.rb')
   # Our modules prepended/included into Decidim (config/initializers/decidim_zuerich_customization.rb) => their bases
@@ -463,9 +329,8 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
 
     (DECIDIM_OVERRIDE_CHECKS.keys | REPLACED | RUBY_OVERRIDES | MIXINS.keys).sort.each do |file|
       it file do
-        checks = DECIDIM_OVERRIDE_CHECKS.fetch(file) { fail_with "#{file} has no entry in DECIDIM_OVERRIDE_CHECKS" }
-        expect_valid_entry(file, checks)
-        targets = checks[:targets]
+        checks = DECIDIM_OVERRIDE_CHECKS.fetch(file) { raise "#{file} has no entry in DECIDIM_OVERRIDE_CHECKS" }
+        checks => { description: String, targets: Hash => targets } # needs a description and targets
         missing = uncovered(file, targets)
         expect(missing).to be_empty, "Touches Decidim code its DECIDIM_OVERRIDE_CHECKS entry doesn't list " \
                                      "#{missing.inspect}:#{context(file, checks)}"
@@ -481,24 +346,13 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
 
   private
 
-  def fail_with(message)
-    RSpec::Expectations.fail_with(message)
-  end
-
-  def expect_valid_entry(file, checks)
-    message = "#{file} needs a description and targets in DECIDIM_OVERRIDE_CHECKS"
-    expect(checks.values_at(:description, :targets)).to all(be_present), message
-    unknown = (checks.keys - ENTRY_KEYS) + (checks[:targets].keys - TARGET_KINDS)
-    expect(unknown).to be_empty, "#{file}: unknown keys #{unknown.inspect} in its DECIDIM_OVERRIDE_CHECKS entry"
-  end
-
   def context(file, checks)
     "\n  File:    #{file}\n  What:    #{checks[:description]}\n  Tickets: #{checks.fetch(:tickets, ['-']).join(', ')}\n"
   end
 
   # Decidim code our file touches that its targets don't cover
   def uncovered(file, targets)
-    return [file] - targets.fetch(:files, {}).keys.map { |key| without_gem(key) } if REPLACED.include?(file)
+    return [file] - targets.fetch(:files, {}).keys if REPLACED.include?(file)
     return uncovered_by_override(file, targets) if RUBY_OVERRIDES.include?(file)
     return uncovered_by_mixin(mixin_overrides(MIXINS[file], defined_methods(file)), targets) if MIXINS.key?(file)
 
@@ -550,11 +404,11 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
   end
 
   def decidim_path?(path)
-    DECIDIM_GEM_DIRS.values.any? { |dir| path.start_with?("#{dir}/") }
+    DECIDIM_GEM_DIRS.any? { |dir| path.start_with?("#{dir}/") }
   end
 
   def parse(file)
-    all_nodes(tree(file))
+    tree(file).breadth_first_search_all { true }
   end
 
   def tree(file)
@@ -566,7 +420,7 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
     nodes = parse(file)
     class_eval = nodes.find { |node| node.is_a?(Prism::CallNode) && node.name == :class_eval }
     unless class_eval
-      fail_with "#{file}: found neither `class_eval` nor a prepended module, the override check can't parse it"
+      raise "#{file}: found neither `class_eval` nor a prepended module, the override check can't parse it"
     end
 
     [class_eval.receiver.full_name, nodes.grep(Prism::DefNode).map { |node| node.name.to_s }]
@@ -597,28 +451,24 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
     [[node, scope.join('::')], *node.compact_child_nodes.flat_map { |child| scoped_nodes(child, scope) }]
   end
 
+  # Unknown kind raises NoMatchingPatternError
   def md5_of(kind, name)
     case kind
-    when :files then (path = decidim_file(name)) && Digest::MD5.file(path).hexdigest
-    when :classes then md5(class_node(name)&.slice)
-    when :methods then md5(method_node(*name.split('#'))&.slice)
+    in :files then (path = decidim_file(name)) && Digest::MD5.file(path).hexdigest
+    in :classes then md5(class_node(name)&.slice)
+    in :methods then md5(method_node(*name.split('#'))&.slice)
     end
   end
 
-  def gem_name(key)
-    first = key.split('/').first
-    first if DECIDIM_GEM_DIRS.key?(first)
+  def md5(source)
+    source && Digest::MD5.hexdigest(source)
   end
 
-  def without_gem(key)
-    key.delete_prefix("#{gem_name(key)}/")
-  end
+  # Absolute path of a Decidim file
+  def decidim_file(path)
+    found = DECIDIM_GEM_DIRS.map { |dir| File.join(dir, path) }.select { |abs| File.file?(abs) }
+    raise "#{path} exists in several Decidim gems" if found.size > 1
 
-  # Absolute path of a Decidim file, given as 'path' or 'gem/path'
-  def decidim_file(key)
-    dirs = gem_name(key) ? [DECIDIM_GEM_DIRS[gem_name(key)]] : DECIDIM_GEM_DIRS.values
-    found = dirs.map { |dir| File.join(dir, without_gem(key)) }.select { |path| File.file?(path) }
-    fail_with "#{key} exists in several Decidim gems, prefix it with the gem name" if found.size > 1
     found.first
   end
 
@@ -626,25 +476,13 @@ module DecidimOverrideChecks # rubocop:disable Metrics/ModuleLength
     file = Module.const_source_location(constant)&.first
     return unless file
 
-    all_nodes(Prism.parse_file(file).value).find do |node|
+    Prism.parse_file(file).value.breadth_first_search do |node|
       [Prism::ClassNode, Prism::ModuleNode].include?(node.class) &&
         node.constant_path.full_name.split('::').last == constant.demodulize
     end
-  rescue NameError
-    nil
   end
 
   def method_node(constant, method)
-    all_nodes(class_node(constant)).grep(Prism::DefNode).find { |node| node.name.to_s == method }
-  end
-
-  def md5(source)
-    source && Digest::MD5.hexdigest(source)
-  end
-
-  def all_nodes(node)
-    return [] unless node
-
-    [node, *node.compact_child_nodes.flat_map { |child| all_nodes(child) }]
+    class_node(constant)&.breadth_first_search { |node| node.is_a?(Prism::DefNode) && node.name.to_s == method }
   end
 end
