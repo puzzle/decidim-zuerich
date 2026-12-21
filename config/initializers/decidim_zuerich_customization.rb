@@ -30,6 +30,7 @@ Rails.application.config.to_prepare do
     [Decidim::PushNotificationMessage,               DecidimZuerich::PushNotificationMessage],
     [Decidim::PushNotificationPresenter,             DecidimZuerich::PushNotificationPresenter],
     [Decidim::LayoutHelper,                          DecidimZuerich::LayoutHelper],
+    [Decidim::Surveys::SurveyConfirmationMailer,     DecidimZuerich::Surveys::SurveyConfirmationMailer],
     [Decidim::Messaging::ReplyToConversation,        DecidimZuerich::Messaging::ReplyToConversation],
     [Decidim::Accountability::Result,                DecidimZuerich::Geo::UpdateGeoIndex],
     [Decidim::Assembly,                              DecidimZuerich::Geo::UpdateGeoIndex],
@@ -91,21 +92,6 @@ Rails.application.config.to_prepare do
         )
       end
     end
-  end
-
-  ActiveSupport::Notifications.subscribe('decidim.forms.answer_questionnaire:after') do |event_name, data|
-    Rails.logger.info "#{event_name} Received!"
-    questionnaire = data[:resource]
-    has_component = questionnaire.questionnaire_for.respond_to? :component
-    next unless has_component
-
-    component = questionnaire.questionnaire_for.component
-    next unless component.manifest_name == 'surveys'
-
-    email = component.try(:settings).try(:notified_email)
-    id = data[:extra][:session_token]
-
-    DecidimZuerich::Surveys::SurveyAnsweredMailer.answered(email, component, id).deliver_now if email.present?
   end
 end
 

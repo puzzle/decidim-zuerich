@@ -6,9 +6,10 @@ module DecidimZuerich
     class SurveyAnsweredMailer < Decidim::ApplicationMailer
       include Decidim::TranslationsHelper
 
-      def answered(email, component, id)
+      def answered(email, survey, session_token)
+        component = survey.component
         @survey_name = translated_attribute component.name
-        @answers_link = Decidim::EngineRouter.admin_proxy(component).show_survey_url(id)
+        @responses_link = Decidim::EngineRouter.admin_proxy(component).survey_response_url(survey, id: session_token)
 
         # need to set the organization for asset resolution to work
         @organization = component.organization
