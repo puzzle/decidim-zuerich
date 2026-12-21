@@ -40,6 +40,10 @@ Rails.application.configure do
   # ActionMailer::Base.deliveries array.
   config.action_mailer.delivery_method = :test
 
+  # application.rb sets delayed_job, which Rails 7.2's ActiveJob::TestHelper respects:
+  # perform_enqueued_jobs would never run the jobs.
+  config.active_job.queue_adapter = :test
+
   # Print deprecation notices to the stderr.
   config.active_support.deprecation = :stderr
 

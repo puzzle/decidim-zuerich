@@ -93,16 +93,6 @@ Rails.application.config.to_prepare do
       end
     end
   end
-
-  ActiveSupport::Notifications.subscribe('decidim.forms.response_questionnaire:after') do |_event_name, data|
-    survey = data[:resource].questionnaire_for
-    next unless survey.instance_of?(Decidim::Surveys::Survey)
-
-    email = survey.component.settings.try(:notified_email)
-    next if email.blank?
-
-    DecidimZuerich::Surveys::SurveyAnsweredMailer.answered(email, survey, data[:extra][:session_token]).deliver_now
-  end
 end
 
 # rubocop:enable Metrics/BlockLength, Lint/ConstantDefinitionInBlock
