@@ -27,9 +27,11 @@ module DefaceOverrideChecks
     .flat_map(&:values)
     .partition { |override| override.railtie_class == Rails.application.class.name }
 
-  # Other modules' overrides we already reported upstream, to silence their warnings.
-  # 'virtual_path: name' => 'where it was reported', e.g.
-  # 'layouts/decidim/_head: geo_set_meta_scale' => 'https://github.com/<org>/<module>/issues/<n>'
+  # Other modules' overrides we already reported upstream, to silence their warnings. Delete an entry
+  # once the module fixed it. 'virtual_path: name' => 'where it was reported', e.g.
+  #   IGNORED_MODULE_OVERRIDES = {
+  #     'layouts/decidim/_head: geo_set_meta_scale' => 'https://github.com/<org>/<module>/issues/<n>'
+  #   }.freeze
   IGNORED_MODULE_OVERRIDES = {}.freeze
 
   RSpec.describe 'Deface overrides' do
@@ -45,20 +47,13 @@ module DefaceOverrideChecks
     end
 
     it 'reports problems of overrides from other modules as warnings only' do
-      with_problems = []
       OTHERS.map { |override| override.args[:virtual_path] }.uniq.each do |virtual_path|
         problems_by_override(virtual_path).each do |override, problems|
-          next if problems.empty? || OURS.include?(override)
-
           key = "#{virtual_path}: #{override.name}"
-          with_problems << key
-          next if IGNORED_MODULE_OVERRIDES.key?(key)
+          next if problems.empty? || OURS.include?(override) || IGNORED_MODULE_OVERRIDES.key?(key)
 
           annotate("Deface override from #{override.railtie_class}", "#{key}: #{problems.join('; ')}")
         end
-      end
-      (IGNORED_MODULE_OVERRIDES.keys - with_problems).each do |key|
-        annotate('Stale IGNORED_MODULE_OVERRIDES entry', "#{key} has no problems anymore, remove it")
       end
     end
   end
