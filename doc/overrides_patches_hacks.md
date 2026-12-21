@@ -30,7 +30,7 @@ Hier sammeln wir alle Fixes zusammen mit den Gründen warum wir sie brauchen und
 | [newsletter_job.rb](app/jobs/decidim_zuerich/admin/newsletter_job.rb) | Markierte Zielprozesse beim Versand speichern | - | [#634](https://github.com/puzzle/decidim-zuerich/issues/634) | - |
 | [newsletter_override.rb](app/overrides/models/decidim/newsletter_override.rb) | Follows auf markierten Zielprozessen eines Newsletters | - | [#634](https://github.com/puzzle/decidim-zuerich/issues/634) | - |
 | [newsletter_encryptor_override.rb](app/overrides/lib/decidim/newsletter_encryptor_override.rb) | Newsletter-ID im Abmeldetoken | - | [#634](https://github.com/puzzle/decidim-zuerich/issues/634) | - |
-| [newsletter_mailer_override.rb](app/overrides/mailers/decidim/newsletter_mailer_override.rb) | Newsletter-ID im Abmeldetoken (Mail) | - | [#634](https://github.com/puzzle/decidim-zuerich/issues/634) | - |
+| [newsletter_mailer.rb](app/mailers/decidim_zuerich/newsletter_mailer.rb) | Newsletter-ID im Abmeldetoken (Mail) | - | [#634](https://github.com/puzzle/decidim-zuerich/issues/634) | - |
 | [newsletters_controller.rb](app/controllers/decidim_zuerich/newsletters_controller.rb) | Abmeldelink: kein 500 bei fehlendem/ungültigem Token oder unbekanntem Konto, eigene Seite wenn nichts geändert wurde; Link öffnen fragt nur, Abmelden per Button (POST, Route in config/routes.rb); #634: Abmeldetoken (Webansicht), Abmeldung entfernt Follows | - | [#634](https://github.com/puzzle/decidim-zuerich/issues/634) | - |
 # Archivierte Fixes
 | Grund | Commit | Anmerkungen |
