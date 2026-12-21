@@ -19,8 +19,8 @@
 
 Decidim::Newsletter.class_eval do
   def opt_in_exempt_follows(user)
-    process_ids = extended_data['follow_counts_as_newsletter_opt_in_process_ids']
-    return Decidim::Follow.none if user.nil? || process_ids.blank?
+    process_ids = extended_data[DecidimZuerich::Admin::NewsletterJob::OPT_IN_EXEMPT_PROCESS_IDS_KEY]
+    return Decidim::Follow.none if process_ids.blank?
 
     Decidim::Follow.where(user:, followable: Decidim::ParticipatoryProcess.where(organization:, id: process_ids))
   end

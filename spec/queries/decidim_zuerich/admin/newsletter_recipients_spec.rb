@@ -47,6 +47,20 @@ RSpec.describe Decidim::Admin::NewsletterRecipients do
       before { Decidim::Follow.where(user: without_opt_in).destroy_all }
 
       it { is_expected.not_to include(without_opt_in) }
+
+      it 'puts the user back on the recipient list when following again' do
+        create(:follow, followable: flagged, user: without_opt_in)
+
+        expect(recipients).to include(without_opt_in)
+      end
+    end
+  end
+
+  context 'when no follower has the opt-in' do
+    let!(:follower) { following(flagged) }
+
+    it 'still includes the followers of the process with the setting' do
+      expect(recipients).to contain_exactly(follower)
     end
   end
 
