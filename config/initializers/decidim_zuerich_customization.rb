@@ -41,7 +41,8 @@ Rails.application.config.to_prepare do
     [Decidim::Admin::NewsletterRecipients,           DecidimZuerich::Admin::NewsletterRecipients],
     [Decidim::Admin::NewsletterJob,                  DecidimZuerich::Admin::NewsletterJob],
     [Decidim::Admin::DeliverNewsletter,              DecidimZuerich::Admin::DeliverNewsletter],
-    [Decidim::NewslettersController,                 DecidimZuerich::NewslettersController]
+    [Decidim::NewslettersController,                 DecidimZuerich::NewslettersController],
+    [Decidim::NewsletterMailer,                      DecidimZuerich::NewsletterMailer]
   ].freeze
 
   OVERRIDES = [
