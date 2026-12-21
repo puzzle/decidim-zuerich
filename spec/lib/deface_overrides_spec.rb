@@ -47,14 +47,18 @@ module DefaceOverrideChecks
     end
 
     it 'reports problems of overrides from other modules as warnings only' do
+      warnings = []
       OTHERS.map { |override| override.args[:virtual_path] }.uniq.each do |virtual_path|
         problems_by_override(virtual_path).each do |override, problems|
           key = "#{virtual_path}: #{override.name}"
           next if problems.empty? || OURS.include?(override) || IGNORED_MODULE_OVERRIDES.key?(key)
 
+          warnings << key
           annotate("Deface override from #{override.railtie_class}", "#{key}: #{problems.join('; ')}")
         end
       end
+      # Pending (yellow) locally too, instead of only the ::warning line between the dots
+      skip("Other modules' Deface overrides need review: #{warnings.join(', ')}") if warnings.any?
     end
   end
 
