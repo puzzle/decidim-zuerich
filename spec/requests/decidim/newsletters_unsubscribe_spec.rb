@@ -41,8 +41,8 @@ RSpec.describe 'Newsletters' do
     post '/newsletters/unsubscribe', params: { u: token }
   end
 
-  def zuerich_text(key)
-    I18n.t("decidim_zuerich.newsletters.#{key}", locale: :en)
+  def zuerich_text(key, **)
+    I18n.t("decidim_zuerich.newsletters.#{key}", locale: :en, **)
   end
 
   def unsubscribed_text
@@ -112,7 +112,7 @@ RSpec.describe 'Newsletters' do
       follow(flagged, unrelated)
       get '/newsletters/unsubscribe', params: { u: newsletter_token }
 
-      expect(response.body).to include(zuerich_text('unsubscribe_confirm.unfollow_question'))
+      expect(response.body).to include(zuerich_text('unsubscribe_confirm.unfollow_question', count: 1))
       expect(response.body).to include('Fahrgaststimme')
       expect(response.body).to include(zuerich_text('unsubscribe_confirm.unfollow'))
       expect(followed_processes).to contain_exactly(flagged, unrelated)
@@ -305,7 +305,7 @@ RSpec.describe 'Newsletters' do
       unrelated.update!(title: { 'en' => 'Velostadt' })
       unsubscribe_with(token)
 
-      expect(response.body).to include(zuerich_text('unsubscribe_keeps_follows.still_followed'))
+      expect(response.body).to include(zuerich_text('unsubscribe_keeps_follows.still_followed', count: 1))
       expect(response.body).to include('Fahrgaststimme')
       expect(response.body).not_to include('Velostadt')
       expect(response.body).not_to include(unsubscribed_text)
