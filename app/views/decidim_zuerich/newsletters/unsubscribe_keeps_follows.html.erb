@@ -1,7 +1,7 @@
 <%= render layout: "decidim_zuerich/newsletters/page" do %>
   <div class="editor-content rich-text-display">
-    <p><%= t("decidim_zuerich.newsletters.unsubscribe_keeps_follows.still_followed") %></p>
+    <p><%= t("decidim_zuerich.newsletters.unsubscribe_keeps_follows.still_followed", count: @still_followed_processes.size) %></p>
     <%= render "decidim_zuerich/newsletters/processes", processes: @still_followed_processes %>
-    <p><%= t("decidim_zuerich.newsletters.unsubscribe_keeps_follows.unfollow_hint") %></p>
+    <p><%= t("decidim_zuerich.newsletters.unsubscribe_keeps_follows.unfollow_hint", count: @still_followed_processes.size) %></p>
   </div>
 <% end %>
