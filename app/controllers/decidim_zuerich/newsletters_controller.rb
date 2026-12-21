@@ -45,7 +45,8 @@ module DecidimZuerich
       user = current_organization.users.find_by(id: user_id) if user_id.present?
       return render_unsubscribe_not_applied(:invalid, status: :unprocessable_entity) if user.nil?
       return render_expired_unsubscribe_token if unsubscribe_token_expired?(sent_at)
-      return render_unsubscribe_confirmation(user, newsletter_id) if request.get?
+      # Only POST changes anything: HEAD runs the GET route (request_method stays HEAD) and skips the CSRF check.
+      return render_unsubscribe_confirmation(user, newsletter_id) unless request.post?
 
       # The newsletter id is only in the token if the user followed a targeted process with the
       # setting when it was sent. Such links never touch the opt-in, also when clicked again.
@@ -97,7 +98,7 @@ module DecidimZuerich
       @unfollowed_processes = follows.map(&:followable)
       Decidim::Follow.transaction { follows.each(&:destroy!) }
 
-      flash.now[:notice] = t('newsletters.unsubscribe.success', scope: 'decidim')
+      flash.now[:notice] = t('newsletters.unsubscribe.success', scope: 'decidim') if follows.any?
       render 'decidim_zuerich/newsletters/unsubscribe_follows'
     end
 
