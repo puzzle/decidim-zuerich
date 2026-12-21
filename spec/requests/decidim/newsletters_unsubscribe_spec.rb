@@ -41,10 +41,6 @@ RSpec.describe 'Newsletters' do
     post '/newsletters/unsubscribe', params: { u: token }
   end
 
-  def text(key)
-    I18n.t("decidim_zuerich.newsletters.unsubscribe_not_applied.#{key}", locale: :en, link: '')
-  end
-
   def zuerich_text(key)
     I18n.t("decidim_zuerich.newsletters.#{key}", locale: :en)
   end
@@ -62,7 +58,7 @@ RSpec.describe 'Newsletters' do
 
   shared_examples 'a page saying nothing changed' do |reason|
     it 'says why and that the settings are unchanged' do
-      expect(response.body).to include(text(reason))
+      expect(response.body).to include(zuerich_text("unsubscribe_not_applied.#{reason}"))
       expect(response.body).to include('Your settings were not changed')
       expect(response.body).not_to include(unsubscribed_text)
     end
