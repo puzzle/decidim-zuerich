@@ -20,7 +20,8 @@ RSpec.describe 'Participatory process admin form' do
     get "/admin/participatory_processes/#{process.slug}/edit"
 
     expect(response).to have_http_status(:ok)
-    checkbox = Nokogiri::HTML(response.body).at_css('input[type=checkbox][name="participatory_process[follow_counts_as_newsletter_opt_in]"]')
+    checkbox = response.parsed_body
+                       .at_css('input[type=checkbox][name="participatory_process[follow_counts_as_newsletter_opt_in]"]')
     expect(checkbox).to be_present
     expect(checkbox['checked']).to be_present
   end
