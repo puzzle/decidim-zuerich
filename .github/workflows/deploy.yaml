@@ -47,6 +47,10 @@ concurrency:
   group: deploy-${{ inputs.environment || 'dev' }}
   cancel-in-progress: false
 
+# Upper limit for the shared pipeline's token; it only reads the repository.
+permissions:
+  contents: read
+
 jobs:
   deploy:
     uses: puzzle/github-actions-ruby/.github/workflows/pipeline.yaml@v1
