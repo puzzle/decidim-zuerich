@@ -10,7 +10,7 @@ on:
       - '**.md'
 
 jobs:
-  lint:
-    uses: ./.github/workflows/reusable_lint.yaml
-  test:
-    uses: ./.github/workflows/reusable_tests.yaml
+  lint_and_test:
+    uses: puzzle/github-actions-ruby/.github/workflows/pipeline.yaml@v1
+    with:
+      setup_command: bundle exec rails db:create db:migrate data:migrate
