@@ -9,7 +9,8 @@ run-name: >-
 # hand, with a commit from master or from a hotfix/* branch.
 # See https://github.com/puzzle/github-actions-ruby for what it does.
 #
-# Repository secrets: REGISTRY_USERNAME, REGISTRY_TOKEN, REPOSITORY_TOKEN.
+# Repository secrets: REGISTRY_USERNAME, REGISTRY_TOKEN, REPOSITORY_TOKEN,
+# DEPENDENCY_TRACK_URL, DEPENDENCY_TRACK_API_KEY.
 
 on:
   push:
@@ -61,3 +62,5 @@ jobs:
       REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
       REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
       REPOSITORY_TOKEN: ${{ secrets.REPOSITORY_TOKEN }}
+      DEPENDENCY_TRACK_URL: ${{ secrets.DEPENDENCY_TRACK_URL }}
+      DEPENDENCY_TRACK_API_KEY: ${{ secrets.DEPENDENCY_TRACK_API_KEY }}
