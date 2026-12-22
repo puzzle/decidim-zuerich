@@ -132,6 +132,17 @@ RUN gem update --system \
  && bundle config set --local without ${BUNDLE_WITHOUT} \
  && bundle
 
+# Build metadata from the pipeline (BUILD_COMMIT is the Sentry release). Last, as it
+# changes with every commit and would invalidate the cache of every layer after it.
+ARG GITHUB_SHA
+ARG GITHUB_REPOSITORY
+ARG GITHUB_REPOSITORY_URL
+ARG GITHUB_REF_NAME
+ENV BUILD_COMMIT="${GITHUB_SHA}" \
+    BUILD_REPO="${GITHUB_REPOSITORY}" \
+    BUILD_REPO_URL="${GITHUB_REPOSITORY_URL}" \
+    BUILD_REF="${GITHUB_REF_NAME}"
+
 USER 1001
 
 CMD ["bundle", "exec", "puma", "-t", "8"]
