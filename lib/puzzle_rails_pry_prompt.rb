@@ -36,7 +36,7 @@ class PuzzleRailsPryPrompt
     Pry.config.prompt = Pry::Prompt[:puzzle_rails]
   end
 
-  def add_prompt # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
+  def add_prompt
     if Pry::Prompt.respond_to?(:add)
       Pry::Prompt.add 'puzzle_rails', description, %w[> *] do |target_self, nest_level, pry, sep|
         "[#{pry.input_ring.size}] " \
