@@ -2,12 +2,16 @@ name: 'Lint and test on pull request'
 
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize]
     branches:
       - 'master'
     paths-ignore:
       - 'doc/**'
       - '**.md'
+
+# A new push to the pull request cancels the run for the previous one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   lint_and_test:
