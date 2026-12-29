@@ -6,6 +6,8 @@ de:
         logo: Logo
       participatory_process:
         follow_counts_as_newsletter_opt_in: Follower erhalten die Newsletter dieses Prozesses ohne plattformweites Newsletter-Opt-in
+      response:
+        add_attachments: Anhänge hinzufügen
   decidim:
     admin:
       newsletters:
