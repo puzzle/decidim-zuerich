@@ -160,6 +160,10 @@ RSpec.describe 'Newsletters' do
       it { expect(response).to have_http_status(:unprocessable_entity) }
 
       it_behaves_like 'a page saying nothing changed', :already_unsubscribed
+
+      it 'shows no error alert next to it' do
+        expect(response.body).not_to include(I18n.t('decidim.newsletters.unsubscribe.error', locale: :en))
+      end
     end
 
     context 'with a tampered token' do

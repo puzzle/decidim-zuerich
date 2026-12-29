@@ -104,10 +104,8 @@ module DecidimZuerich
           render_kept_follows(user)
         end
 
-        on(:invalid) do
-          flash.now[:alert] = t('newsletters.unsubscribe.error', scope: 'decidim')
-          render_unsubscribe_not_applied(:already_unsubscribed, status: :unprocessable_entity)
-        end
+        # The page says why; Decidim's "there was a problem" alert would contradict it.
+        on(:invalid) { render_unsubscribe_not_applied(:already_unsubscribed, status: :unprocessable_entity) }
       end
     end
 
