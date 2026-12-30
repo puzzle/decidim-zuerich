@@ -232,7 +232,7 @@ class TranslationReplacer
 
   private
 
-  def find_tc_translation(key) # rubocop:disable Metrics/MethodLength
+  def find_tc_translation(key)
     Decidim::TermCustomizer::Translation
       .joins(translation_set: :constraints)
       .where(

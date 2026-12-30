@@ -20,7 +20,7 @@ class SetLandingPages
     write_output
   end
 
-  def handle_participatory_processes # rubocop:disable Metrics
+  def handle_participatory_processes
     ids = @participatory_process_ids
     scope = 'participatory_process_homepage'
     hero = {}
@@ -39,7 +39,7 @@ class SetLandingPages
     end
   end
 
-  def handle_assemblies # rubocop:disable Metrics
+  def handle_assemblies
     ids = @assembly_ids
     scope = 'assembly_homepage'
     hero = {}
